@@ -10,6 +10,8 @@ import ru.andmar.flint.core.ui.FlintActions
 import ru.andmar.flint.features.reminder.domain.model.combineDateAndTime
 import ru.andmar.flint.features.reminder.domain.model.isReminderAction
 import ru.andmar.flint.features.reminder.domain.usecase.EntryReminderUseCase
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 
 class EntryReminderViewModel(
     private val entryReminderUseCase: EntryReminderUseCase
@@ -35,9 +37,33 @@ class EntryReminderViewModel(
                     )
                 }
             }
+            is EntryReminderScreenActions.UpdateIsRepeat -> {
+                _entryReminderUiState.update {
+                    it.copy(isRepeat = entryReminderScreenActions.isRepeat)
+                }
+            }
+            is EntryReminderScreenActions.UpdateRepeatInterval -> {
+                _entryReminderUiState.update {
+                    it.copy(repeatInterval = entryReminderScreenActions.repeatInterval)
+                }
+            }
             is EntryReminderScreenActions.CreateReminderScreen -> {
+                val uiState = _entryReminderUiState.value
                 flintActions {
-                    entryReminderUseCase.createReminder(_entryReminderUiState.value.reminderDetails)
+                    entryReminderUseCase.createReminder(
+                        _entryReminderUiState.value
+                            .reminderDetails
+                            .copy(
+                                repeat = uiState.isRepeat,
+                                repeatInterval = when(uiState.repeatInterval) {
+                                    "Каждый час" -> 1.hours.inWholeMilliseconds
+                                    "Каждый день" -> 1.days.inWholeMilliseconds
+                                    "Каждую неделю" -> 7.days.inWholeMilliseconds
+                                    "Каждый месяц" -> 30.days.inWholeMilliseconds
+                                    else -> 365.days.inWholeMilliseconds
+                                }
+                            )
+                    )
                 }
             }
             is EntryReminderScreenActions.DismissError -> {

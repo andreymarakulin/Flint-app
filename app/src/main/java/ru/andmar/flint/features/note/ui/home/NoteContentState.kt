@@ -11,4 +11,5 @@ data class NoteContentState(
 data class NoteContentContainer(
     val noteDetailsList: List<NoteDetails> = emptyList(),
     val noteDetailsListWhoDone: List<NoteDetails> = emptyList(),
+    val whoDoneProCent: Int = 0
 )

@@ -129,16 +129,13 @@ fun BasketTodoDetailsCard(
                         }
                     }
                 }
-                Column {
-
-                    IconButton(
-                        onClick = onClick
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.restore_from_trash),
-                            contentDescription = null
-                        )
-                    }
+                IconButton(
+                    onClick = onClick
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.more_vert),
+                        contentDescription = null
+                    )
                 }
             }
         }

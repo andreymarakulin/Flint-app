@@ -7,6 +7,7 @@ sealed interface NoteAction {
     data class DoneNote(val noteDetails: NoteDetails) : NoteAction
     data class HighlightNote(val noteDetails: NoteDetails) : NoteAction
     data class ArchiveNote(val noteDetails: NoteDetails) : NoteAction
+    data class SecurityNote(val noteDetails: NoteDetails) : NoteAction
     data class EditLabel(val noteDetails: NoteDetails) : NoteAction
     data class EditNote(val noteId: String): NoteAction
     data class DeleteNote(val noteDetails: NoteDetails) : NoteAction

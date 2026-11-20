@@ -1,6 +1,8 @@
 package ru.andmar.flint.features.account.data.repository
 
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOf
 import ru.andmar.flint.core.data.FlintDao
 import ru.andmar.flint.core.ui.FlintActions
@@ -25,5 +27,9 @@ class AccountRepository(private val flintDao: FlintDao) {
 
     suspend fun createUser() {}
 
-    suspend fun getUser(): UserDetails = UserDetails()
+    fun getUser(): Flow<UserDetails> = callbackFlow { awaitClose {  } }
+
+    fun updatePinCode(securityPinCode: String) {}
+
+    fun getUserItemOnce(): UserDetails = UserDetails()
 }

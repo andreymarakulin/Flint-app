@@ -91,11 +91,12 @@ fun CategoryScreen(
                             viewModel.onActions(CategoryScreenActions.CategoryActions(
                                 CategoryAction.RestoreCategory(navigationEffect.categoryDetails)))
                         }
-                        SnackbarResult.Dismissed -> {} /*snackbarHostState.showSnackbar(
-                            message = moveToBasketDeleteCategorySnackbarTitle,
-                            duration = SnackbarDuration.Short
-                        )
-                        */
+                        SnackbarResult.Dismissed -> {
+                            snackbarHostState.showSnackbar(
+                                message = moveToBasketDeleteCategorySnackbarTitle,
+                                duration = SnackbarDuration.Short
+                            )
+                        }
                     }
                 }
             }

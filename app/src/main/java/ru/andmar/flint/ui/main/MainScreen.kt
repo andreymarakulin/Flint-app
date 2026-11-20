@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -150,12 +149,14 @@ fun HomeScreen(
                             onClick = { onNavigationRoutes(NavigationRoutes.LabelScreenRoute) }
                         ) { Icon(painterResource(R.drawable.label), null) }
                     },
+                    /*
                     actions = {
                         IconButton(
                             onClick = { isShowHomeMenuSheet = true }
                         ) { Icon(painterResource(R.drawable.more_vert), null) }
                     },
                     scrollBehavior = scrollBehavior
+                     */
                 )
                 AnimatedVisibility(labelDetailsListState.value.labelDetailsList.isNotEmpty()) {
                     LazyRow(modifier = Modifier.fillMaxWidth()) {
@@ -287,56 +288,34 @@ fun MainScreenMenuSheet(
 }
 
 fun homeMenuSheetItems(onNavigationRoutes: (NavigationRoutes) -> Unit): List<ModalSheetItem> {
-    return if (BuildConfig.FLAVOR == "firebase") {
-        listOf(
-            /*
-            ModalSheetItem(
-                title = R.string.account_title,
-                icon = R.drawable.account_circle
-            ) { },
-
-             */
-            ModalSheetItem(
-                title = R.string.archive_title,
-                icon = R.drawable.archive
-            ) { onNavigationRoutes(NavigationRoutes.ArchiveScreenRoute) },
-            /*
-            ModalSheetItem(
-                title = R.string.basket_title,
-                icon = R.drawable.delete
-            ) { onNavigationRoutes(NavigationRoutes.BasketScreenRoute) },
-            ModalSheetItem(
-                title = R.string.settings_screen_title,
-                icon = R.drawable.settings
-            ) { },
-            ModalSheetItem(
-                title = R.string.about_app_title,
-                icon = R.drawable.info
-            ) { }
-
-             */
-        )
-    } else {
-        listOf(
-            ModalSheetItem(
-                title = R.string.archive_title,
-                icon = R.drawable.archive
-            ) { onNavigationRoutes(NavigationRoutes.ArchiveScreenRoute) },
-            /*
-            ModalSheetItem(
-                title = R.string.basket_title,
-                icon = R.drawable.delete
-            ) { onNavigationRoutes(NavigationRoutes.BasketScreenRoute) },
-            ModalSheetItem(
-                title = R.string.settings_screen_title,
-                icon = R.drawable.settings
-            ) { },
-            ModalSheetItem(
-                title = R.string.about_app_title,
-                icon = R.drawable.info
-            ) { }
-
-             */
-        )
-    }
+    return listOf(
+        ModalSheetItem(
+            title = R.string.account_title,
+            icon = R.drawable.account_circle
+        ) { onNavigationRoutes(NavigationRoutes.AccountScreenRoute) },
+        ModalSheetItem(
+            title = R.string.shop_title,
+            icon = R.drawable.shop
+        ) { onNavigationRoutes(NavigationRoutes.ShopScreenRoute) },
+        ModalSheetItem(
+            title = R.string.archive_title,
+            icon = R.drawable.archive
+        ) { onNavigationRoutes(NavigationRoutes.ArchiveScreenRoute) },
+        ModalSheetItem(
+            title = R.string.basket_title,
+            icon = R.drawable.delete
+        ) { onNavigationRoutes(NavigationRoutes.BasketScreenRoute) },
+        ModalSheetItem(
+            title = R.string.app_name,
+            icon = R.drawable.security
+        ) { onNavigationRoutes(NavigationRoutes.EntrySecurityPinCodeScreenRoute) },
+        ModalSheetItem(
+            title = R.string.settings_screen_title,
+            icon = R.drawable.settings
+        ) { },
+        ModalSheetItem(
+            title = R.string.about_app_title,
+            icon = R.drawable.info
+        ) { onNavigationRoutes(NavigationRoutes.AboutAppScreenRoute) }
+    )
 }

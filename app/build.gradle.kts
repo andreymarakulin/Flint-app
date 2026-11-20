@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.google.services)
     alias(libs.plugins.google.ksp)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -16,19 +17,18 @@ android {
         applicationId = "ru.andmar.flint"
         minSdk = 26
         targetSdk = 37
-        versionCode = 25
-        versionName = "1.4.0"
+        versionCode = 36
+        versionName = "1.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            optimization {
+                enable = true
+                //proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            }
         }
     }
     compileOptions {
@@ -60,6 +60,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.profileinstaller)
+    "baselineProfile"(project(":baselineprofile"))
     // --- ВЕРСИЯ (ROOM) ---
     "roomImplementation"(libs.androidx.room.runtime)
     "roomImplementation"(libs.androidx.room.ktx)
@@ -85,6 +87,11 @@ dependencies {
 
     implementation(libs.accompanist.permissions)
 
+    implementation(platform(libs.firebase.bom))
+
+
+    //implementation(libs.mobileads)
+
 
     //WorkManager
     implementation(libs.androidx.work.runtime.ktx)
@@ -100,6 +107,15 @@ dependencies {
 
     // Preview
     implementation(libs.androidx.compose.ui.tooling.preview)
+
+    //Haze
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
+
+    // Optional: ready-made Blur styles
+    implementation(libs.haze.blur.materials)
+
+    implementation(libs.haze.glass)
 
     // --- ТЕСТЫ И ОТЛАДКА ---
     testImplementation(libs.junit)

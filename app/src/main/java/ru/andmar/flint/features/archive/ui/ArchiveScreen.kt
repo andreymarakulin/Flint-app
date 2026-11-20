@@ -19,10 +19,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,10 +40,16 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import ru.andmar.flint.R
 import ru.andmar.flint.core.ui.components.DefaultTopAppBar
+import ru.andmar.flint.features.basket.ui.BasketScreenActions
+import ru.andmar.flint.features.category.ui.components.CategoryActionsSheet
 import ru.andmar.flint.features.category.ui.components.cards.ArchiveCategoryDetailsCard
+import ru.andmar.flint.features.label.ui.components.LabelActionsSheet
 import ru.andmar.flint.features.label.ui.components.cards.ArchiveLabelDetailsCard
+import ru.andmar.flint.features.note.ui.components.NoteActionsSheet
 import ru.andmar.flint.features.note.ui.components.cards.ArchiveNoteDetailsCard
+import ru.andmar.flint.features.reminder.ui.components.ReminderActionSheet
 import ru.andmar.flint.features.reminder.ui.components.cards.ArchiveReminderDetailsCard
+import ru.andmar.flint.features.todo.ui.components.TodoActionsSheet
 import ru.andmar.flint.features.todo.ui.components.cards.ArchiveTodoDetailsCard
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,6 +60,7 @@ fun ArchiveScreen(
 ) {
 
     val archiveContentState = viewModel.archiveContentState.collectAsStateWithLifecycle()
+    val archiveUiState = viewModel.archiveUiState.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -60,15 +73,18 @@ fun ArchiveScreen(
     ) { contentPadding ->
         ArchiveBody(
             contentPadding = contentPadding,
-            contentState = archiveContentState.value
+            contentState = archiveContentState.value,
+            archiveUiState = archiveUiState.value
         ) { viewModel.onActions(it) }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArchiveBody(
     contentPadding: PaddingValues,
     contentState: ArchiveContentState,
+    archiveUiState: ArchiveUiState,
     onActions: (ArchiveScreenActions) -> Unit
 ) {
 
@@ -76,6 +92,21 @@ fun ArchiveBody(
     val tabRowList = listOf("Category", "Notes", "Todos", "Labels", "Reminders")
 
     val pagerState = rememberPagerState() { tabRowList.size }
+
+    val categoryActionsSheetState: SheetState = rememberModalBottomSheetState()
+    var showCategoryActionsSheet by rememberSaveable { mutableStateOf(false) }
+
+    val noteActionsSheetState: SheetState = rememberModalBottomSheetState()
+    var showNoteActionsSheet by rememberSaveable { mutableStateOf(false) }
+
+    val todoActionsSheetState: SheetState = rememberModalBottomSheetState()
+    var showTodoActionsSheet by rememberSaveable { mutableStateOf(false) }
+
+    val labelActionsSheetState: SheetState = rememberModalBottomSheetState()
+    var showLabelActionsSheet by rememberSaveable { mutableStateOf(false) }
+
+    val reminderActionsSheetState: SheetState = rememberModalBottomSheetState()
+    var showReminderActionsSheet by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(contentPadding)
@@ -114,7 +145,7 @@ fun ArchiveBody(
                             ArchiveCategoryDetailsCard(
                                 modifier = Modifier.animateItem(),
                                 categoryDetails = categoryDetails
-                            ) { onActions(ArchiveScreenActions.UnarchiveCategory(categoryDetails)) }
+                            ) { showCategoryActionsSheet = true }
                         }
                         item {
                             Box(
@@ -134,7 +165,7 @@ fun ArchiveBody(
                             ArchiveNoteDetailsCard(
                                 modifier = Modifier.animateItem(),
                                 noteDetails = noteDetails,
-                            ) { onActions(ArchiveScreenActions.UnarchiveNote(noteDetails)) }
+                            ) { showNoteActionsSheet = true }
                         }
                         item {
                             Box(
@@ -154,7 +185,7 @@ fun ArchiveBody(
                             ArchiveTodoDetailsCard(
                                 modifier = Modifier.animateItem(),
                                 todoDetails = todoDetails
-                            ) { onActions(ArchiveScreenActions.UnarchiveTodo(todoDetails)) }
+                            ) { showTodoActionsSheet = true }
                         }
                         item {
                             Box(
@@ -174,7 +205,7 @@ fun ArchiveBody(
                             ArchiveLabelDetailsCard(
                                 modifier = Modifier.animateItem(),
                                 labelDetails = labelDetails,
-                            ) { onActions(ArchiveScreenActions.UnarchiveLabel(labelDetails)) }
+                            ) { showLabelActionsSheet = true }
                         }
                         item {
                             Box(
@@ -194,7 +225,7 @@ fun ArchiveBody(
                             ArchiveReminderDetailsCard(
                                 modifier = Modifier.animateItem(),
                                 reminderDetails = reminderDetails
-                            ) { onActions(ArchiveScreenActions.UnarchiveReminders(reminderDetails)) }
+                            ) { showReminderActionsSheet = true }
                         }
                         item {
                             Box(
@@ -203,6 +234,62 @@ fun ArchiveBody(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    if (showCategoryActionsSheet) {
+        CategoryActionsSheet(
+            sheetState = categoryActionsSheetState,
+            categoryDetails = archiveUiState.selectedCategoryDetails,
+            onActions = { onActions(ArchiveScreenActions.CategoryActions(it)) }
+        ) {
+            scope.launch { categoryActionsSheetState.hide() }.invokeOnCompletion {
+                showCategoryActionsSheet = false
+            }
+        }
+    }
+    if (showNoteActionsSheet) {
+        NoteActionsSheet(
+            sheetState = noteActionsSheetState,
+            noteDetails = archiveUiState.selectedNoteDetails,
+            onActions = { onActions(ArchiveScreenActions.NoteActions(it)) }
+        ) {
+            scope.launch { noteActionsSheetState.hide() }.invokeOnCompletion {
+                showNoteActionsSheet = false
+            }
+        }
+    }
+    if (showTodoActionsSheet) {
+        TodoActionsSheet(
+            sheetState = todoActionsSheetState,
+            todoDetails = archiveUiState.selectedTodoDetails,
+            onActions = { onActions(ArchiveScreenActions.TodoActions(it)) }
+        ) {
+            scope.launch { todoActionsSheetState.hide() }.invokeOnCompletion {
+                showTodoActionsSheet = false
+            }
+        }
+    }
+    if (showLabelActionsSheet) {
+        LabelActionsSheet(
+            sheetState = labelActionsSheetState,
+            labelDetails = archiveUiState.selectedLabelDetails,
+            onActions = { onActions(ArchiveScreenActions.LabelActions(it)) }
+        ) {
+            scope.launch { labelActionsSheetState.hide() }.invokeOnCompletion {
+                showLabelActionsSheet = false
+            }
+        }
+    }
+    if (showReminderActionsSheet) {
+        ReminderActionSheet(
+            sheetState = reminderActionsSheetState,
+            reminderDetails = archiveUiState.selectedReminderDetails,
+            onActions = { onActions(ArchiveScreenActions.ReminderActions(it)) }
+        ) {
+            scope.launch { reminderActionsSheetState.hide() }.invokeOnCompletion {
+                showReminderActionsSheet = false
             }
         }
     }

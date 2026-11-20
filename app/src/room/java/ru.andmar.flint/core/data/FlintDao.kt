@@ -11,6 +11,7 @@ import ru.andmar.flint.features.category.data.model.CategoryItem
 import ru.andmar.flint.features.label.data.model.LabelItem
 import ru.andmar.flint.features.note.data.model.NoteItem
 import ru.andmar.flint.features.reminder.data.model.ReminderItem
+import ru.andmar.flint.features.settings.data.model.SettingsItem
 import ru.andmar.flint.features.todo.data.model.TodoItem
 
 
@@ -76,4 +77,16 @@ interface FlintDao {
     fun getReminderItemById(reminderId: String): Flow<ReminderItem>
     @Query("SELECT * FROM reminder_item")
     fun getReminderItems(): Flow<List<ReminderItem>>
+
+    //Settings
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSettingsItem(settingsItem: SettingsItem)
+    @Update
+    suspend fun updateSettingsItem(settingsItem: SettingsItem)
+    @Delete
+    suspend fun deleteSettingsItem(settingsItem: SettingsItem)
+    @Query("UPDATE settings_item SET securityPinCode = :pinCode WHERE id = :settingsId")
+    suspend fun updatePinCode(settingsId: String, pinCode: String)
+    @Query("SELECT * FROM settings_item WHERE id = :settingsId")
+    fun getSettingsItemById(settingsId: String): Flow<SettingsItem?>
 }

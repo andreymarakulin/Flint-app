@@ -3,6 +3,7 @@ package ru.andmar.flint.di
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import ru.andmar.flint.features.account.domain.usecase.AccountUseCase
+import ru.andmar.flint.features.account.domain.usecase.DeleteAccountUseCase
 import ru.andmar.flint.features.account.domain.usecase.SignInUseCase
 import ru.andmar.flint.features.account.domain.usecase.SignUpUseCase
 import ru.andmar.flint.features.archive.domain.usecase.ArchiveUseCase
@@ -20,10 +21,13 @@ import ru.andmar.flint.features.note.domain.usecase.EditNoteUseCase
 import ru.andmar.flint.features.note.domain.usecase.EntryNoteUseCase
 import ru.andmar.flint.features.note.domain.usecase.NoteActionsUseCase
 import ru.andmar.flint.features.note.domain.usecase.NoteUseCase
+import ru.andmar.flint.features.security.domain.usecase.SecurityUseCase
 import ru.andmar.flint.features.reminder.domain.usecase.EditReminderUseCase
 import ru.andmar.flint.features.reminder.domain.usecase.EntryReminderUseCase
 import ru.andmar.flint.features.reminder.domain.usecase.ReminderActionsUseCase
 import ru.andmar.flint.features.reminder.domain.usecase.ReminderUseCase
+import ru.andmar.flint.features.security.domain.usecase.ChangeSecurityPinCodeUseCase
+import ru.andmar.flint.features.security.domain.usecase.EntrySecurityPinCodeUseCase
 import ru.andmar.flint.features.settings.domain.usecase.SettingsUseCase
 import ru.andmar.flint.features.todo.domain.usecase.EditTodoUseCase
 import ru.andmar.flint.features.todo.domain.usecase.EntryTodoUseCase
@@ -35,6 +39,8 @@ val useCaseModule = module {
     singleOf(::AccountUseCase)
     singleOf(::SignInUseCase)
     singleOf(::SignUpUseCase)
+    //singleOf(::Upda)
+    singleOf(::DeleteAccountUseCase)
     //Category
     singleOf(::CategoryActionsUseCase)
     singleOf(::CategoryUseCase)
@@ -71,5 +77,9 @@ val useCaseModule = module {
 
     //Basket
     singleOf(::BasketUseCase)
+    //Security
+    singleOf(::SecurityUseCase)
+    singleOf(::EntrySecurityPinCodeUseCase)
+    singleOf(::ChangeSecurityPinCodeUseCase)
 
 }

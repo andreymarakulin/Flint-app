@@ -1,6 +1,5 @@
 package ru.andmar.flint.core.data
 
-import android.util.Log
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -11,6 +10,8 @@ import ru.andmar.flint.features.category.data.model.CategoryItem
 import ru.andmar.flint.features.label.data.model.LabelItem
 import ru.andmar.flint.features.note.data.model.NoteItem
 import ru.andmar.flint.features.reminder.data.model.ReminderItem
+import ru.andmar.flint.features.settings.data.model.SettingsItem
+import ru.andmar.flint.features.shop.model.ShopItem
 import ru.andmar.flint.features.todo.data.model.TodoItem
 
 
@@ -20,6 +21,8 @@ const val NOTE_COLLECTION = "Notes"
 const val TODO_COLLECTION = "Todos"
 const val LABEL_COLLECTION = "Labels"
 const val REMINDER_COLLECTION = "Reminder"
+const val SETTINGS_COLLECTION = "Settings"
+const val SHOP_COLLECTION = "Shop"
 
 
 
@@ -28,6 +31,7 @@ class FirestoreClient(
     private val firestore: FirebaseFirestore
 ): DefaultFirestoreClient {
 
+    //User
     override suspend fun setUserItem() {
         val uid = authClient.getCurrentUser()?.uid ?: throw IllegalStateException("User not auth")
         val email = authClient.getCurrentUser()?.email
@@ -42,10 +46,16 @@ class FirestoreClient(
             ).await()
     }
 
-    override suspend fun getUserItem(): UserItem {
+    override suspend fun updatePinCode(pinCode: String) {
         val uid = authClient.getCurrentUser()?.uid ?: throw IllegalStateException("User not auth")
 
-        Log.i("uid", uid)
+        firestore.collection(USER_COLLECTION)
+            .document(uid)
+            .update("securityPinCode", pinCode)
+    }
+
+    override suspend fun getUserItemOnce(): UserItem {
+        val uid = authClient.getCurrentUser()?.uid ?: throw IllegalStateException("User not auth")
 
         val snapshot = firestore.collection(USER_COLLECTION)
             .document(uid)
@@ -55,11 +65,33 @@ class FirestoreClient(
         if (!snapshot.exists()) {
             throw NoSuchElementException("Документ не найден")
         }
-
         return snapshot.toObject(UserItem::class.java)
             ?: throw IllegalArgumentException("Ошибка маппинга полей")
     }
 
+    override fun getUserItem(): Flow<UserItem> = callbackFlow {
+        val uid = authClient.getCurrentUser()?.uid ?: throw IllegalStateException("User not auth")
+
+        val request = firestore.collection(USER_COLLECTION)
+            .document(uid)
+            .addSnapshotListener { snapshot, exception ->
+                if (snapshot != null) {
+                    try {
+                        val item = snapshot.toObject(UserItem::class.java) ?: UserItem()
+                        trySend(item)
+                    } catch (e: Exception) {
+                        close(e)
+                    }
+                }
+                if (exception != null) {
+                    close(exception)
+                    return@addSnapshotListener
+                }
+            }
+        awaitClose { request.remove() }
+    }
+
+    //Category
     override suspend fun setCategoryItem(categoryItem: CategoryItem) {
         val uid = authClient.getCurrentUser()?.uid ?: throw IllegalStateException("User not auth")
 
@@ -493,6 +525,60 @@ class FirestoreClient(
                 if (snapshot != null) {
                     try {
                         val item = snapshot.toObjects(ReminderItem::class.java)
+                        trySend(item)
+                    } catch (e: Exception) {
+                        close(e)
+                    }
+                }
+                if (exception != null) {
+                    close(exception)
+                    return@addSnapshotListener
+                }
+            }
+        awaitClose { request.remove() }
+    }
+
+    override suspend fun setSettingsItem(settingsItem: SettingsItem) {
+        val uid = authClient.getCurrentUser()?.uid ?: throw IllegalStateException("User not auth")
+
+        firestore.collection(USER_COLLECTION)
+            .document(uid)
+            .collection(SETTINGS_COLLECTION)
+            .document(settingsItem.id)
+            .set(settingsItem)
+            .await()
+    }
+
+    override suspend fun getSettingsItemOnce(settingsId: String): SettingsItem {
+        val uid = authClient.getCurrentUser()?.uid ?: throw IllegalStateException("User not auth")
+
+        var snapshot = firestore.collection(USER_COLLECTION)
+            .document(uid)
+            .collection(SETTINGS_COLLECTION)
+            .document(settingsId)
+            .get()
+            .await()
+
+        if (!snapshot.exists()) {
+            setSettingsItem(SettingsItem(id = "default"))
+            snapshot = firestore.collection(USER_COLLECTION)
+                .document(uid)
+                .collection(SETTINGS_COLLECTION)
+                .document("default")
+                .get()
+                .await()
+        }
+        return snapshot.toObject(SettingsItem::class.java)
+            ?: throw IllegalArgumentException("Ошибка маппинга полей")
+    }
+
+    override fun getShopItems(): Flow<List<ShopItem>> = callbackFlow {
+
+        val request = firestore.collection(SHOP_COLLECTION)
+            .addSnapshotListener { snapshot, exception ->
+                if (snapshot != null) {
+                    try {
+                        val item = snapshot.toObjects(ShopItem::class.java)
                         trySend(item)
                     } catch (e: Exception) {
                         close(e)

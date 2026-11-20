@@ -144,7 +144,11 @@
     <string name="about_app_title">About app</string>
 
 
+    <!--SettingsScreen-->
+    <string name="shop_title">Shop</string>
 
+    <!--SecurityScreen-->
+    <string name="security_title">Security</string>
 
 
 </resources>

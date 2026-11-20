@@ -26,7 +26,7 @@ class CategoryViewModel(
     val categoryDetailsListState: StateFlow<CategoryDetailsListState> =
         categoryUseCase.getCategoryDetailsList().map { categoryDetails ->
             CategoryDetailsListState(
-                categoryDetails.filter { !it.archive }.filter{ !it.deleted }.sortedWith(
+                categoryDetails.filter { !it.archive }.filter{ !it.deleted }.filter { !it.security }.sortedWith(
                     compareByDescending<CategoryDetails> { it.fix }
                         .thenByDescending { it.updateTime }
                 )
@@ -67,6 +67,11 @@ class CategoryViewModel(
                             categoryActionsUseCase.archiveCategory(categoryAction.categoryDetails)
                         }
                     }
+                    is CategoryAction.SecurityCategory -> {
+                        flintActions {
+                            categoryActionsUseCase.securityCategory(categoryAction.categoryDetails)
+                        }
+                    }
                     is CategoryAction.EditCategory -> {
                         viewModelScope.launch {
                             _categoryUiAction.send(
@@ -76,7 +81,6 @@ class CategoryViewModel(
                     }
                     is CategoryAction.DeleteCategory -> {
                         flintActions {
-                            //categoryActionsUseCase.updateCategoryDeleteState(categoryAction.categoryDetails)
                             categoryActionsUseCase.deleteCategory(categoryAction.categoryDetails)
                         }
                     }

@@ -7,6 +7,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import ru.andmar.flint.R
 
 @Composable
@@ -36,4 +37,12 @@ fun WarningDialog(
             }
         }
     )
+}
+
+@Composable
+@Preview(showBackground = true)
+fun PreviewWarningDialog() {
+    WarningDialog(
+
+    ) {  }
 }

@@ -9,9 +9,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.andmar.flint.core.ui.FlintActions
+import ru.andmar.flint.features.reminder.domain.model.combineDateAndTime
 import ru.andmar.flint.features.reminder.domain.model.isReminderAction
 import ru.andmar.flint.features.reminder.domain.usecase.EditReminderUseCase
 import ru.andmar.flint.navigation.NavigationRoutes
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 
 class EditReminderViewModel(
     private val editReminderUseCase: EditReminderUseCase,
@@ -25,8 +28,12 @@ class EditReminderViewModel(
 
     init {
         viewModelScope.launch {
+            val reminderDetails = editReminderUseCase.getReminderById(reminderId)
             _editReminderUiState.update {
-                it.copy(reminderDetails = editReminderUseCase.getReminderById(reminderId))
+                it.copy(
+                    reminderDetails = reminderDetails,
+                    cancelReminderDetails = reminderDetails
+                )
             }
         }
     }
@@ -34,16 +41,50 @@ class EditReminderViewModel(
     fun onActions(editReminderScreenActions: EditReminderScreenActions) {
         when(editReminderScreenActions) {
             is EditReminderScreenActions.UpdateReminderScreenDetails -> {
+                val reminderDetails = editReminderScreenActions.reminderDetails
+                val reminderDate = combineDateAndTime(
+                    reminderDetails.date,
+                    reminderDetails.hours,
+                    reminderDetails.minutes
+                )
                 _editReminderUiState.update {
                     it.copy(
-                        reminderDetails = editReminderScreenActions.reminderDetails,
+                        reminderDetails = editReminderScreenActions.reminderDetails.copy(
+                            reminderDate = reminderDate,
+                            done = false
+                        ),
                         isAction = isReminderAction(editReminderScreenActions.reminderDetails)
                     )
                 }
             }
+            is EditReminderScreenActions.UpdateIsRepeat -> {
+                _editReminderUiState.update {
+                    it.copy(isRepeat = editReminderScreenActions.isRepeat)
+                }
+            }
+            is EditReminderScreenActions.UpdateRepeatInterval -> {
+                _editReminderUiState.update {
+                    it.copy(repeatInterval = editReminderScreenActions.repeatInterval)
+                }
+            }
             is EditReminderScreenActions.EditReminderScreen -> {
+                val uiState = _editReminderUiState.value
                 flintActions {
-                    editReminderUseCase.editReminder(_editReminderUiState.value.reminderDetails)
+                    editReminderUseCase.editReminder(
+                        reminderDetails = _editReminderUiState.value
+                            .reminderDetails
+                            .copy(
+                                repeat = uiState.isRepeat,
+                                repeatInterval = when (uiState.repeatInterval) {
+                                    "Каждый час" -> 1.hours.inWholeMilliseconds
+                                    "Каждый день" -> 1.days.inWholeMilliseconds
+                                    "Каждую неделю" -> 7.days.inWholeMilliseconds
+                                    "Каждый месяц" -> 30.days.inWholeMilliseconds
+                                    else -> 365.days.inWholeMilliseconds
+                                }
+                            ),
+                        cancelReminderDetails = _editReminderUiState.value.cancelReminderDetails
+                    )
                 }
             }
             is EditReminderScreenActions.DismissError -> {

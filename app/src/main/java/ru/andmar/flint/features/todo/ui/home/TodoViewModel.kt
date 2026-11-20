@@ -40,7 +40,7 @@ class TodoViewModel(
 
     val todoDetailsList: StateFlow<List<TodoDetails>> =
         todoUseCase.getTodos().map { todoDetails ->
-            todoDetails.filter { !it.archive }.filter { !it.deleted }.sortedWith(
+            todoDetails.filter { !it.archive }.filter{ !it.deleted }.filter { !it.security }.sortedWith(
                 compareByDescending<TodoDetails> { it.fix }
                     .thenByDescending { it.updateTime }
             )
@@ -54,16 +54,21 @@ class TodoViewModel(
         choiceLabelDetailsList,
         todoDetailsList
     ) { labels, todos ->
-        val filterTodoByLabels = if (labels.isNotEmpty()) {
+        val filteredList = if (labels.isNotEmpty()) {
             val selectedLabelIds = labels.map { it.id }.toSet()
             todos.filter { it.labelDetails.id in selectedLabelIds }
         } else todos
 
-        val (done, active) = filterTodoByLabels.partition { it.done }
+        val (done, active) = filteredList.partition { it.done }
+
+        val whoDoneProCent = if(filteredList.isNotEmpty()) {
+            (done.size * 100) / filteredList.size
+        } else 0
 
         TodoDetailsState(
             todoDetailsList = active,
-            todoDetailsDoneList = done
+            todoDetailsDoneList = done,
+            whoDoneProCent = whoDoneProCent
         )
     }.stateIn(
         scope = viewModelScope,
@@ -74,7 +79,7 @@ class TodoViewModel(
     val labelDetailsListState: StateFlow<LabelDetailsListState> =
         labelUseCase.getLabels().map { labelDetails ->
             LabelDetailsListState(
-                labelDetails.filter { !it.archive }.filter { !it.deleted }.sortedWith(
+                labelDetails.filter { !it.archive }.filter{ !it.deleted }.filter { !it.security }.sortedWith(
                     compareByDescending<LabelDetails> { it.fix }
                         .thenByDescending { it.updateTime }
                 )
@@ -101,23 +106,28 @@ class TodoViewModel(
             is TodoScreenActions.TodoActions -> {
                 when(val todoAction = todoScreenActions.todoAction) {
                     is TodoAction.FixTodo -> {
-                        flintActions {
+                        flintAction {
                             todoActionsUseCase.fixTodo(todoAction.todoDetails)
                         }
                     }
                     is TodoAction.DoneTodo -> {
-                        flintActions {
+                        flintAction {
                             todoActionsUseCase.doneTodo(todoAction.todoDetails)
                         }
                     }
                     is TodoAction.HighlightTodo -> {
-                        flintActions {
+                        flintAction {
                             todoActionsUseCase.highlightTodo(todoAction.todoDetails)
                         }
                     }
                     is TodoAction.ArchiveTodo -> {
-                        flintActions {
+                        flintAction {
                             todoActionsUseCase.archiveTodo(todoAction.todoDetails)
+                        }
+                    }
+                    is TodoAction.SecurityTodo -> {
+                        flintAction {
+                            todoActionsUseCase.securityTodo(todoAction.todoDetails)
                         }
                     }
                     is TodoAction.EditLabel -> {
@@ -135,7 +145,7 @@ class TodoViewModel(
                         }
                     }
                     is TodoAction.DeleteTodo -> {
-                        flintActions {
+                        flintAction {
                             todoActionsUseCase.deleteTodo(todoAction.todoDetails)
                         }
                         viewModelScope.launch {
@@ -147,8 +157,13 @@ class TodoViewModel(
                     }
                 }
             }
+            is TodoScreenActions.DoneTodo -> {
+                flintAction {
+                    todoActionsUseCase.doneTodo(todoScreenActions.todoDetails)
+                }
+            }
             is TodoScreenActions.EditLabel -> {
-                flintActions {
+                flintAction {
                     todoActionsUseCase.editLabel(
                         _todoUiState.value.selectedTodoDetails,
                         todoScreenActions.labelDetails
@@ -163,7 +178,7 @@ class TodoViewModel(
         }
     }
 
-    private fun flintActions(action: suspend () -> Result<Unit>) {
+    private fun flintAction(action: suspend () -> Result<Unit>) {
         viewModelScope.launch {
             _todoUiState.update {
                 it.copy(flintActions = FlintActions.Loading)

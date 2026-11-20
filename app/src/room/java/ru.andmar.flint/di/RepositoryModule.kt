@@ -9,6 +9,7 @@ import ru.andmar.flint.features.category.data.repository.CategoryRepository
 import ru.andmar.flint.features.label.data.repository.LabelRepository
 import ru.andmar.flint.features.note.data.repository.NoteRepository
 import ru.andmar.flint.features.reminder.data.repository.ReminderRepository
+import ru.andmar.flint.features.settings.data.repository.SettingsRepository
 import ru.andmar.flint.features.todo.data.repository.TodoRepository
 
 val repositoryModule = module {
@@ -21,4 +22,5 @@ val repositoryModule = module {
     single { NoteRepository(get()) }
     single { ReminderRepository(get()) }
     single { TodoRepository(get()) }
+    single { SettingsRepository(get()) }
 }

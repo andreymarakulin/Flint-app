@@ -108,9 +108,8 @@ fun ArchiveNoteDetailsCard(
                     onClick = onClick
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.unarchive),
-                        contentDescription = null,
-                        modifier = Modifier.padding(3.dp)
+                        painter = painterResource(R.drawable.more_vert),
+                        contentDescription = null
                     )
                 }
             }

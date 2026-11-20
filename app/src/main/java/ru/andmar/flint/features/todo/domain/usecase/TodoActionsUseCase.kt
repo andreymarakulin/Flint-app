@@ -30,19 +30,21 @@ class TodoActionsUseCase(private val todoRepository: TodoRepository) {
         )
     }
 
+    suspend fun securityTodo(todoDetails: TodoDetails) = runCatching {
+        todoRepository.editTodo(
+            todoDetails.copy(security = true)
+        )
+    }
+
     suspend fun editLabel(todoDetails: TodoDetails, labelDetails: LabelDetails) = runCatching {
         todoRepository.editTodo(
             todoDetails.copy(labelDetails = labelDetails)
         )
     }
 
-    suspend fun updateTodoDeleteState(todoDetails: TodoDetails) = runCatching {
+    suspend fun deleteTodo(todoDetails: TodoDetails) = runCatching {
         todoRepository.editTodo(
             todoDetails.copy(deleted = !todoDetails.deleted)
         )
-    }
-
-    suspend fun deleteTodo(todoDetails: TodoDetails) = runCatching {
-        todoRepository.deleteTodo(todoDetails)
     }
 }

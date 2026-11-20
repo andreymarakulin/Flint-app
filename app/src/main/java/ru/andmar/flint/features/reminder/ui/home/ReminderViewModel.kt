@@ -6,23 +6,26 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.andmar.flint.core.ui.FlintActions
-import ru.andmar.flint.features.note.ui.home.NoteUiAction
+import ru.andmar.flint.features.label.domain.model.LabelDetails
+import ru.andmar.flint.features.label.domain.usecase.LabelUseCase
+import ru.andmar.flint.features.label.ui.home.LabelDetailsListState
 import ru.andmar.flint.features.reminder.domain.model.ReminderDetails
-import ru.andmar.flint.features.reminder.domain.model.isReminderAction
 import ru.andmar.flint.features.reminder.domain.usecase.ReminderActionsUseCase
 import ru.andmar.flint.features.reminder.domain.usecase.ReminderUseCase
 import ru.andmar.flint.features.reminder.ui.components.ReminderAction
-import ru.andmar.flint.features.todo.ui.home.TodoUiAction
+import kotlin.collections.emptyList
 
 class ReminderViewModel(
     private val reminderUseCase: ReminderUseCase,
-    private val reminderActionsUseCase: ReminderActionsUseCase
+    private val reminderActionsUseCase: ReminderActionsUseCase,
+    private val labelUseCase: LabelUseCase
 ): ViewModel() {
 
     private val _reminderUiState = MutableStateFlow(ReminderUiState())
@@ -30,22 +33,61 @@ class ReminderViewModel(
     private val _reminderUiAction = Channel<ReminderUiAction>()
     val reminderUiAction = _reminderUiAction.receiveAsFlow()
 
-    val reminderDetailsListState: StateFlow<ReminderDetailsListState> =
+    val choiceLabelDetailsList: StateFlow<List<LabelDetails>> =
+        labelUseCase.getLabels().map { labelDetails ->
+            labelDetails.filter { it.choice }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000L),
+            initialValue = emptyList()
+        )
+
+    val reminderDetailsList: StateFlow<List<ReminderDetails>> =
         reminderUseCase.getReminders().map { reminderDetails ->
-            val filteredList = reminderDetails.filter{ !it.archive }.filter{ !it.deleted }.sortedWith(
+            reminderDetails.filter { !it.archive }.filter{ !it.deleted }.filter { !it.security }.sortedWith(
                 compareByDescending<ReminderDetails> { it.fix }
                     .thenByDescending { it.updateTime }
-            )
-            val (done, active) = filteredList.partition { it.done }
-            ReminderDetailsListState(
-                reminderDetailsList = active,
-                reminderDetailsDoneList = done
             )
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = ReminderDetailsListState()
+            initialValue = emptyList()
         )
+
+    val reminderDetailsListState: StateFlow<ReminderDetailsListState> = combine(
+        choiceLabelDetailsList,
+        reminderDetailsList
+    ) { labels, reminders ->
+        val filteredReminderByLabel = if (labels.isNotEmpty()) {
+            val labelIds = labels.map { it.id }.toSet()
+            reminders.filter { it.labelDetails.id in labelIds }
+        } else reminders
+
+        val (done, active) = filteredReminderByLabel.partition { it.done }
+        ReminderDetailsListState(
+            reminderDetailsList = active,
+            reminderDetailsDoneList = done
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = ReminderDetailsListState()
+    )
+
+    val labelDetailsListState: StateFlow<LabelDetailsListState> =
+        labelUseCase.getLabels().map { labelDetails ->
+            LabelDetailsListState(
+                labelDetails.filter { !it.archive }.filter{ !it.deleted }.filter { !it.security }.sortedWith(
+                    compareByDescending<LabelDetails> { it.fix }
+                        .thenByDescending { it.updateTime }
+                )
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = LabelDetailsListState()
+        )
+
 
     fun onActions(reminderScreenActions: ReminderScreenActions) {
         when(reminderScreenActions) {
@@ -60,18 +102,28 @@ class ReminderViewModel(
 
                     }
                     is ReminderAction.DoneReminder -> {
-                        flintActions {
+                        flintAction {
                             reminderActionsUseCase.fixReminder(reminderAction.reminderDetails)
                         }
                     }
                     is ReminderAction.HighlightReminder -> {
-                        flintActions {
+                        flintAction {
                             reminderActionsUseCase.highlightReminder(reminderAction.reminderDetails)
                         }
                     }
                     is ReminderAction.ArchiveReminder -> {
-                        flintActions {
+                        flintAction {
                             reminderActionsUseCase.archiveReminder(reminderAction.reminderDetails)
+                        }
+                    }
+                    is ReminderAction.SecurityReminder -> {
+                        flintAction {
+                            reminderActionsUseCase.securityReminder(reminderAction.reminderDetails)
+                        }
+                    }
+                    is ReminderAction.EditLabel -> {
+                        viewModelScope.launch {
+                            _reminderUiAction.send(ReminderUiAction.ChoiceLabelSheet)
                         }
                     }
                     is ReminderAction.EditReminder -> {
@@ -84,7 +136,7 @@ class ReminderViewModel(
                         }
                     }
                     is ReminderAction.DeleteReminder -> {
-                        flintActions {
+                        flintAction {
                             reminderActionsUseCase.deleteReminder(reminderAction.reminderDetails)
                         }
                         viewModelScope.launch {
@@ -95,10 +147,18 @@ class ReminderViewModel(
                         }
                     }
                     is ReminderAction.RestoreReminder -> {
-                        flintActions {
-                            reminderActionsUseCase.updateReminderDeleteState(reminderAction.reminderDetails)
+                        flintAction {
+                            reminderActionsUseCase.deleteReminder(reminderAction.reminderDetails)
                         }
                     }
+                }
+            }
+            is ReminderScreenActions.EditLabel -> {
+                flintAction {
+                    reminderActionsUseCase.editLabel(
+                        _reminderUiState.value.selelctedReminderDetails,
+                        reminderScreenActions.labelDetails
+                    )
                 }
             }
             is ReminderScreenActions.DismissError -> {
@@ -109,7 +169,7 @@ class ReminderViewModel(
         }
     }
 
-    private fun flintActions(action: suspend () -> Result<Unit>) {
+    private fun flintAction(action: suspend () -> Result<Unit>) {
         viewModelScope.launch {
             _reminderUiState.update {
                 it.copy(flintActions = FlintActions.Loading)

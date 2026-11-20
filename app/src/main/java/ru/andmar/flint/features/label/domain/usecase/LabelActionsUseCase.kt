@@ -2,6 +2,7 @@ package ru.andmar.flint.features.label.domain.usecase
 
 import ru.andmar.flint.features.label.data.repository.LabelRepository
 import ru.andmar.flint.features.label.domain.model.LabelDetails
+import ru.andmar.flint.features.todo.domain.model.TodoDetails
 
 class LabelActionsUseCase(private val labelRepository: LabelRepository) {
     suspend fun updateDeleteLabelState(labelDetails: LabelDetails) = runCatching {
@@ -32,6 +33,12 @@ class LabelActionsUseCase(private val labelRepository: LabelRepository) {
         )
     }
 
+    suspend fun securityLabel(labelDetails: LabelDetails) = runCatching {
+        labelRepository.editLabel(
+            labelDetails.copy(security = true)
+        )
+    }
+
     suspend fun choiceLabel(labelDetails: LabelDetails) = runCatching {
         labelRepository.editLabel(
             labelDetails.copy(choice = !labelDetails.choice)
@@ -39,6 +46,8 @@ class LabelActionsUseCase(private val labelRepository: LabelRepository) {
     }
 
     suspend fun deleteLabel(labelDetails: LabelDetails) = runCatching() {
-        labelRepository.deleteLabel(labelDetails)
+        labelRepository.editLabel(
+            labelDetails.copy(deleted =  !labelDetails.deleted)
+        )
     }
 }

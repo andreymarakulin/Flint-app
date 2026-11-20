@@ -63,6 +63,11 @@ fun labelActionsSheetItems(
         description = null
     ) {onActions(LabelAction.ArchiveLabel(labelDetails)) },
     ModalSheetItem(
+        title = R.string.security_title,
+        icon = R.drawable.security,
+        description = null
+    ) { onActions(LabelAction.SecurityLabel(labelDetails)) },
+    ModalSheetItem(
         title = R.string.edit_title,
         icon = R.drawable.edit,
         description = null

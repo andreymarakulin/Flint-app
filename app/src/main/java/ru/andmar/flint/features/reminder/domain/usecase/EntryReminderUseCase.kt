@@ -13,14 +13,13 @@ class EntryReminderUseCase(
 ) {
 
     suspend fun createReminder(reminderDetails: ReminderDetails) = runCatching {
-        reminderRepository.createReminder(
-            reminderDetails.copy(
-                id = UUID.randomUUID().toString(),
-                reminderId = Random.nextInt(Int.MAX_VALUE),
-                devicesName = reminderDetails.devicesName + listOf("${Build.DEVICE} ${Build.MODEL}"),
-                createTime = System.currentTimeMillis()
-            )
+        val reminder = reminderDetails.copy(
+            id = UUID.randomUUID().toString(),
+            reminderId = Random.nextInt(Int.MAX_VALUE),
+            devicesName = reminderDetails.devicesName + listOf("${Build.DEVICE} ${Build.MODEL}"),
+            createTime = System.currentTimeMillis()
         )
-        flintAlarmScheduler.scheduler(reminderDetails)
+        reminderRepository.createReminder(reminder)
+        flintAlarmScheduler.scheduler(reminder)
     }
 }

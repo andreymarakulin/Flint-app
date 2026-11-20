@@ -1,5 +1,6 @@
 package ru.andmar.flint.features.note.ui.home
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -26,6 +27,7 @@ import ru.andmar.flint.features.note.domain.model.NoteDetails
 import ru.andmar.flint.features.note.domain.usecase.NoteActionsUseCase
 import ru.andmar.flint.features.note.domain.usecase.NoteUseCase
 import ru.andmar.flint.features.note.ui.components.NoteAction
+import ru.andmar.flint.features.note.ui.home.NoteUiAction.*
 
 const val ALL_NOTES_CATEGORY_ID = "all_notes"
 
@@ -52,8 +54,8 @@ class NoteViewModel(
             initialValue = emptyList()
         )
     val categoryDetailsList: StateFlow<List<CategoryDetails>> =
-        categoryUseCase.getCategoryDetailsList().map { noteDetails ->
-            noteDetails.sortedWith(
+        categoryUseCase.getCategoryDetailsList().map { categoryDetails ->
+            categoryDetails.filter { !it.archive }.filter{ !it.deleted }.filter { !it.security }.sortedWith(
                 compareByDescending<CategoryDetails> { it.fix }
                     .thenByDescending { it.updateTime }
             )
@@ -64,7 +66,7 @@ class NoteViewModel(
         )
     val noteDetailsList: StateFlow<List<NoteDetails>> =
         noteUseCase.getNoteDetailsList().map { noteDetails ->
-            noteDetails.filter { !it.archive }.sortedWith(
+            noteDetails.filter { !it.archive }.filter { !it.deleted }.filter { !it.security }.sortedWith(
                 compareByDescending<NoteDetails> { it.fix }
                     .thenByDescending { it.updateTime }
             )
@@ -97,9 +99,14 @@ class NoteViewModel(
                 notesGroupedByCategory[category.id] ?: emptyList()
             }
             val (done, active) = filteredList.partition { it.done }
+            val whoDoneProCent = if(filteredList.isNotEmpty()) {
+                (done.size * 100) / filteredList.size
+            } else 0
+
             category.id to NoteContentContainer(
                 noteDetailsList = active,
-                noteDetailsListWhoDone = done
+                noteDetailsListWhoDone = done,
+                whoDoneProCent = whoDoneProCent
             )
         }
 
@@ -116,7 +123,7 @@ class NoteViewModel(
     val labelDetailsListState: StateFlow<LabelDetailsListState> =
         labelUseCase.getLabels().map { labelDetails ->
             LabelDetailsListState(
-                labelDetails.filter { !it.archive }.filter { !it.deleted }.sortedWith(
+                labelDetails.filter { !it.archive }.filter{ !it.deleted }.filter { !it.security }.sortedWith(
                     compareByDescending<LabelDetails> { it.fix }
                         .thenByDescending { it.updateTime }
                 )
@@ -161,6 +168,11 @@ class NoteViewModel(
                             noteActionsUseCase.archiveNote(noteAction.noteDetails)
                         }
                     }
+                    is NoteAction.SecurityNote -> {
+                        flintAction {
+                            noteActionsUseCase.securityNote(noteAction.noteDetails)
+                        }
+                    }
                     is NoteAction.EditLabel -> {
                         viewModelScope.launch {
                             _noteUiAction.send(NoteUiAction.ChoiceLabelSheet)
@@ -169,7 +181,7 @@ class NoteViewModel(
                     is NoteAction.EditNote -> {
                         viewModelScope.launch {
                             _noteUiAction.send(
-                                NoteUiAction.EditNote(
+                                EditNote(
                                     noteAction.noteId
                                 )
                             )
@@ -177,17 +189,15 @@ class NoteViewModel(
                     }
                     is NoteAction.DeleteNote -> {
                         flintAction {
-                           // noteActionsUseCase.updateDeleteNoteState(noteAction.noteDetails)
                             noteActionsUseCase.deleteNote(noteAction.noteDetails)
                         }
                         viewModelScope.launch {
-                            _noteUiAction.send(NoteUiAction.ShowDeleteSnackbar(noteAction.noteDetails))
+                            _noteUiAction.send(ShowDeleteSnackbar(noteAction.noteDetails))
                         }
                     }
-
                     is NoteAction.RestoreNote -> {
                         flintAction {
-                            noteActionsUseCase.updateDeleteNoteState(noteAction.noteDetails)
+                            noteActionsUseCase.deleteNote(noteAction.noteDetails)
                         }
                     }
                 }

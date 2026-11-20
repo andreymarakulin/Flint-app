@@ -78,6 +78,24 @@ class BasketViewModel(
                     basketUseCase.restoreFromBasketReminder(basketScreenActions.reminderDetails)
                 }
             }
+
+            is BasketScreenActions.CategoryActions -> {}
+            is BasketScreenActions.NoteActions -> {}
+            is BasketScreenActions.TodoActions -> {}
+            is BasketScreenActions.LabelActions -> {}
+            is BasketScreenActions.ReminderActions -> {}
+
+            is BasketScreenActions.DeleteAll -> {
+                viewModelScope.launch {
+                    basketUseCase.deleteAll(
+                        categories = basketContentState.value.categories,
+                        notes = basketContentState.value.notes,
+                        todos = basketContentState.value.todos,
+                        labels = basketContentState.value.labels,
+                        reminders = basketContentState.value.reminders
+                    )
+                }
+            }
         }
     }
 

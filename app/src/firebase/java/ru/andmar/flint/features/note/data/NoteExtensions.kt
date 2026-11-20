@@ -18,6 +18,7 @@ fun NoteDetails.toNoteItem(): NoteItem = NoteItem(
     highlight = highlight,
     deleted = deleted,
     archive = archive,
+    security = security,
     createTime = createTime,
     updateTime = System.currentTimeMillis()
 )
@@ -38,6 +39,7 @@ suspend fun NoteItem.toNoteDetails(
     highlight = highlight,
     deleted = deleted,
     archive = archive,
+    security = security,
     createTime = createTime,
     updateTime = updateTime
 )

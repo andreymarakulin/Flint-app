@@ -11,7 +11,8 @@ interface DefaultAuthClient {
     fun getAuthState(): Flow<FlintActions>
     suspend fun signIn(authItem: AuthItem)
     suspend fun createUser(authItem: AuthItem)
-    suspend fun updateEmail(email: String)
-    suspend fun updatePassword(password: String)
+    suspend fun updateEmail(email: String, authItem: AuthItem)
+    suspend fun updatePassword(password: String, authItem: AuthItem)
     suspend fun signOut()
+    suspend fun deleteAccount(authItem: AuthItem)
 }

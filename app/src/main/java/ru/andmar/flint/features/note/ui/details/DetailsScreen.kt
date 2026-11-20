@@ -1,23 +1,21 @@
 package ru.andmar.flint.features.note.ui.details
 
 import android.util.Log
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SnackbarDuration
@@ -35,13 +33,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,28 +47,39 @@ import org.koin.androidx.compose.koinViewModel
 import ru.andmar.flint.R
 import ru.andmar.flint.core.ui.FlintActions
 import ru.andmar.flint.core.ui.components.DefaultTopAppBar
+import ru.andmar.flint.core.ui.components.card.DefaultWhoDoneProCentCard
 import ru.andmar.flint.core.ui.components.dialog.DefaultLoadingDialog
 import ru.andmar.flint.core.ui.components.dialog.ErrorDialog
+import ru.andmar.flint.features.label.ui.components.ChoiceLabelSheet
+import ru.andmar.flint.features.note.domain.model.NoteDetails
 import ru.andmar.flint.features.note.ui.components.NoteAction
 import ru.andmar.flint.features.note.ui.components.NoteActionsSheet
+import ru.andmar.flint.features.note.ui.components.cards.DetailsNoteDetailsTextCard
+import ru.andmar.flint.features.note.ui.components.cards.DetailsNoteDetailsTitleCard
+import ru.andmar.flint.features.note.ui.home.NoteScreenActions
+import ru.andmar.flint.features.note.ui.home.NoteUiAction
 import ru.andmar.flint.features.todo.domain.model.TodoDetails
 import ru.andmar.flint.features.todo.ui.components.TodoActionsSheet
 import ru.andmar.flint.features.todo.ui.components.cards.TodoDetailsCard
 import ru.andmar.flint.features.todo.ui.home.TodoDetailsState
 import ru.andmar.flint.navigation.NavigationRoutes
-import ru.andmar.flint.ui.main.MainScreenActions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailsScreen(
     viewModel: DetailsViewModel = koinViewModel(),
+    isSecurity: Boolean = false,
     onNavigationRoutes: (NavigationRoutes) -> Unit,
     onNavBack: () -> Unit
 ) {
 
-    val noteDetailsState = viewModel.noteDetailsState.collectAsStateWithLifecycle()
+    val noteDetailsState = viewModel.detailsState.collectAsStateWithLifecycle()
     val todoDetailsState = viewModel.todoDetailsState.collectAsStateWithLifecycle()
+    val labelDetailsListState = viewModel.labelDetailsListState.collectAsStateWithLifecycle()
     val detailsUiState = viewModel.detailsUiState.collectAsStateWithLifecycle()
+
+    val choiceLabelSheetState = rememberModalBottomSheetState()
+    var showChoiceLabelSheetState by rememberSaveable { mutableStateOf(false) }
 
     val noteActionsSheetState: SheetState = rememberModalBottomSheetState()
     val showNoteActionsSheet = rememberSaveable { mutableStateOf(false) }
@@ -98,24 +105,26 @@ fun DetailsScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    onNavigationRoutes(NavigationRoutes.EntryTodoScreenRoute(
-                        noteDetailsState.value.noteDetails.id)
+            if (!isSecurity) {
+                FloatingActionButton(
+                    onClick = {
+                        onNavigationRoutes(NavigationRoutes.EntryTodoScreenRoute(
+                            noteDetailsState.value.noteDetails.id)
+                        )
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.add),
+                        contentDescription = null
                     )
                 }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.add),
-                    contentDescription = null
-                )
             }
         }
     ) { innerPadding ->
         DetailsBody(
             innerPaddingValues = innerPadding,
             snackbarHostState = snackbarHostState,
-            noteDetailsState = noteDetailsState.value,
+            detailsState = noteDetailsState.value,
             todoDetailsState = todoDetailsState.value,
             detailsUiState = detailsUiState.value,
             noteActionsSheetState = noteActionsSheetState,
@@ -131,6 +140,9 @@ fun DetailsScreen(
         viewModel.detailsUiAction.collect { navigationEffect ->
             when(navigationEffect) {
                 is DetailsUiAction.None -> {}
+                is DetailsUiAction.ChoiceLabelSheet -> {
+                    showChoiceLabelSheetState = true
+                }
                 is DetailsUiAction.EditNote -> {
                     onNavigationRoutes(NavigationRoutes.EditNoteScreenRoute(navigationEffect.noteId))
                 }
@@ -157,6 +169,21 @@ fun DetailsScreen(
             }
         }
     }
+    if (showChoiceLabelSheetState) {
+        ChoiceLabelSheet(
+            sheetState = choiceLabelSheetState,
+            labelDetailsList = labelDetailsListState.value.labelDetailsList,
+            onClick = {
+                viewModel.onActions(
+                    DetailsScreenActions.EditLabel(it)
+                )
+            }
+        ) {
+            scope.launch { choiceLabelSheetState.hide() }.invokeOnCompletion {
+                showChoiceLabelSheetState = false
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -164,7 +191,7 @@ fun DetailsScreen(
 fun DetailsBody(
     innerPaddingValues: PaddingValues,
     snackbarHostState: SnackbarHostState,
-    noteDetailsState: NoteDetailsState,
+    detailsState: DetailsState,
     todoDetailsState: TodoDetailsState,
     detailsUiState: DetailsUiState,
     noteActionsSheetState: SheetState,
@@ -188,116 +215,24 @@ fun DetailsBody(
             .padding(innerPaddingValues)
     ) {
         item {
-            //NoteDetailsCard() потом доделать
-            Card(
-                onClick = { onClickEditNote(noteDetailsState.noteDetails.id) },
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(10.dp)
-                    .border(
-                        width = 3.dp,
-                        shape = RoundedCornerShape(20.dp),
-                        color = if (noteDetailsState.noteDetails.highlight) {
-                            MaterialTheme.colorScheme.primary
-                        } else Color.Transparent
-                    )
-            ) {
-                if (noteDetailsState.noteDetails.title.isNotEmpty()) {
-                    /*
-                    AnimatedContent(isEditNoteTitle.value) { state ->
-                        if (state) {
-                            DefaultTextField(
-                                value = noteDetailsState.noteDetails.title,
-                                maxLiens = 1,
-                                label = stringResource(R.string.title_label),
-                            ) { onActions(DetailsActions.)updateNoteDetails(noteDetails.copy(title = it)) }
-                        }
-                    }
-
-                     */
-                    Text(
-                        text = noteDetailsState.noteDetails.title,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        overflow = TextOverflow.Ellipsis,
-                        textDecoration = if (noteDetailsState.noteDetails.done) {
-                            TextDecoration.LineThrough
-                        } else TextDecoration.None,
-                        modifier = Modifier
-                            .padding(horizontal = 10.dp)
-                            .padding(vertical = 5.dp)
-                    )
-                }
-                if (noteDetailsState.noteDetails.text.isNotEmpty()) {
-                    Text(
-                        text = noteDetailsState.noteDetails.text,
-                        fontSize = 13.sp,
-                        overflow = TextOverflow.Ellipsis,
-                        textDecoration = if (noteDetailsState.noteDetails.done) {
-                            TextDecoration.LineThrough
-                        } else TextDecoration.None,
-                        modifier = Modifier
-                            .padding(horizontal = 10.dp)
-                            .padding(bottom = 5.dp)
-                    )
-                }
-                /*
-                if (noteDetailsState.noteDetails.fix) {
-
-                    InputChip(
-                        onClick = {},
-                        label = { Text("Fix") },
-                        selected = true,
-                        avatar = {
-                            Icon(
-                                painter = painterResource(R.drawable.keep),
-                                contentDescription = null
-                            )
-                        },
-                        trailingIcon = {
-                            Icon(
-                                painter = painterResource(R.drawable.close),
-                                contentDescription = null
-                            )
-                        },
-                        modifier = Modifier.padding(10.dp)
-                    )
-
-
-                 */
-                    /*
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            painter = painterResource(R.drawable.keep),
-                            contentDescription = null
-                        )
-                        Text(
-                            text = "Fix",
-                            fontSize = 10.sp,
-                            modifier = Modifier
-                                .padding(horizontal = 10.dp)
-                                .padding(bottom = 5.dp)
-                        )
-                    }
-
-
-                     */
-
-              //  }
-
-                if (noteDetailsState.noteDetails.labelDetails.id.isNotBlank()) {
-                    FilterChip(
-                        selected = true,
-                        onClick = { onActions(DetailsScreenActions.DeleteNoteLabel(noteDetailsState.noteDetails)) },
-                        label = { Text(noteDetailsState.noteDetails.labelDetails.title) },
-                        trailingIcon = { Icon(painterResource(R.drawable.close), null) },
-                        modifier = Modifier.padding(horizontal = 5.dp)
-                    )
-                }
-            }
+            DetailsNoteDetailsTitleCard(
+                noteDetails = detailsState.noteDetails,
+                onClickEditNote = { onClickEditNote(it.id) },
+                onClickDeleteLabel = { onActions(DetailsScreenActions.DeleteNoteLabel(it)) },
+            )
         }
-
+        item {
+            NoteDetailsActionList(
+                noteDetails = detailsState.noteDetails,
+                onActions = onActions
+            )
+        }
+        item {
+            DetailsNoteDetailsTextCard(
+                noteDetails = detailsState.noteDetails,
+                onClickEditNote = { onClickEditNote(it.id) }
+            )
+        }
         item {
             if (todoDetailsState.todoDetailsList.isNotEmpty()) {
                 Text(
@@ -309,11 +244,34 @@ fun DetailsBody(
                 )
             }
         }
-
+        item {
+            if (todoDetailsState.todoDetailsDoneList.isNotEmpty() || todoDetailsState.todoDetailsList.isNotEmpty()) {
+                DefaultWhoDoneProCentCard(todoDetailsState.whoDoneProCent)
+            }
+        }
         items(todoDetailsState.todoDetailsList) { todoDetails ->
             TodoDetailsCard(
                 modifier = Modifier.animateItem(),
-                todoDetails = todoDetails
+                todoDetails = todoDetails,
+                onClickTodo = { onActions(DetailsScreenActions.DoneTodo(todoDetails)) }
+            ) {
+                selectedTodoDetails = todoDetails
+                showTodoActionsSheet = true
+            }
+        }
+        item {
+            if (todoDetailsState.todoDetailsDoneList.isNotEmpty()) {
+                Text(
+                    text = "Выполненные",
+                    modifier = Modifier.padding(10.dp)
+                )
+            }
+        }
+        items(todoDetailsState.todoDetailsDoneList) { todoDetails ->
+            TodoDetailsCard(
+                modifier = Modifier.animateItem(),
+                todoDetails = todoDetails,
+                onClickTodo = { onActions(DetailsScreenActions.DoneTodo(todoDetails)) }
             ) {
                 selectedTodoDetails = todoDetails
                 showTodoActionsSheet = true
@@ -329,7 +287,7 @@ fun DetailsBody(
     if (showNoteActionsSheet.value) {
         NoteActionsSheet(
             sheetState = noteActionsSheetState,
-            noteDetails = noteDetailsState.noteDetails,
+            noteDetails = detailsState.noteDetails,
             onActions = { onActions(DetailsScreenActions.NoteActions(it)) }
         ) {
             scope.launch { noteActionsSheetState.hide() }.invokeOnCompletion {
@@ -343,7 +301,11 @@ fun DetailsBody(
             sheetState = todoActionsSheetState,
             todoDetails = selectedTodoDetails,
             onActions = { onActions(DetailsScreenActions.TodoActions(it)) }
-        ) { scope.launch { todoActionsSheetState.hide() } }
+        ) {
+            scope.launch { todoActionsSheetState.hide() }.invokeOnCompletion {
+                showTodoActionsSheet = false
+            }
+        }
     }
 
     when(detailsUiState.flintActions) {
@@ -366,6 +328,57 @@ fun DetailsBody(
 }
 
 @Composable
-fun NoteDetailsCard() {
-
+fun NoteDetailsActionList(
+    noteDetails: NoteDetails,
+    onActions: (DetailsScreenActions) -> Unit
+) {
+    if (noteDetails.fix || noteDetails.highlight || noteDetails.done) {
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp)
+        ) {
+            item {
+                if (noteDetails.labelDetails.id.isNotBlank()) {
+                    FilterChip(
+                        selected = true,
+                        onClick = {  },
+                        label = { Text(noteDetails.labelDetails.title) },
+                        trailingIcon = { Icon(painterResource(R.drawable.close), null) },
+                        modifier = Modifier.padding(horizontal = 5.dp)
+                    )
+                }
+                if (noteDetails.fix) {
+                    FilterChip(
+                        selected = true,
+                        onClick = { onActions(DetailsScreenActions.NoteActions(NoteAction.FixNote(noteDetails))) },
+                        label = { Text(stringResource(R.string.sheet_fix_title)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.keep), null) },
+                        trailingIcon = { Icon(painterResource(R.drawable.close), null) },
+                        modifier = Modifier.padding(horizontal = 5.dp)
+                    )
+                }
+                if (noteDetails.highlight) {
+                    FilterChip(
+                        selected = true,
+                        onClick = { onActions(DetailsScreenActions.NoteActions(NoteAction.HighlightNote(noteDetails))) },
+                        label = { Text(stringResource(R.string.sheet_highlight_title)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.favorite), null) },
+                        trailingIcon = { Icon(painterResource(R.drawable.close), null) },
+                        modifier = Modifier.padding(horizontal = 5.dp)
+                    )
+                }
+                if (noteDetails.done) {
+                    FilterChip(
+                        selected = true,
+                        onClick = { onActions(DetailsScreenActions.NoteActions(NoteAction.DoneNote(noteDetails))) },
+                        label = { Text(stringResource(R.string.sheet_done_title)) },
+                        leadingIcon = { Icon(painterResource(R.drawable.done_all), null) },
+                        trailingIcon = { Icon(painterResource(R.drawable.close), null) },
+                        modifier = Modifier.padding(horizontal = 5.dp)
+                    )
+                }
+            }
+        }
+    }
 }

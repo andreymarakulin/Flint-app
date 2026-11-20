@@ -135,7 +135,7 @@ fun ArchiveTodoDetailsCard(
                         onClick = onClick
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.unarchive),
+                            painter = painterResource(R.drawable.more_vert),
                             contentDescription = null
                         )
                     }

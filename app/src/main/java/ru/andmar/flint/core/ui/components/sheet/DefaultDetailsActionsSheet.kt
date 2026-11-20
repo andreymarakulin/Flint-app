@@ -3,14 +3,19 @@ package ru.andmar.flint.core.ui.components.sheet
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,7 +56,11 @@ fun <T: DefaultDetails> ActionsSheet(
                     )
                 }
             }
-            LazyRow() {
+            LazyRow(
+                modifier = Modifier
+                    .padding(horizontal = 10.dp)
+                    .padding(vertical = 5.dp)
+            ) {
                 item {
                     Card(Modifier.padding(3.dp)) {
                         Text(
@@ -70,44 +79,64 @@ fun <T: DefaultDetails> ActionsSheet(
                         )
                     }
                 }
+            }
+            LazyRow(
+                modifier = Modifier
+                    .padding(horizontal = 10.dp)
+                    .padding(vertical = 5.dp)
+            ) {
                 item {
-                    if (details.highlight) {
-                        Card(Modifier.padding(3.dp)) {
-                            Text(
-                                text = stringResource(R.string.sheet_highlight_title),
-                                fontSize = 12.sp,
-                                modifier = Modifier.padding(5.dp)
-                            )
-                        }
+                    if (details.fix) {
+                        FilterChip(
+                            selected = true,
+                            onClick = {},
+                            label = { Text(stringResource(R.string.sheet_fix_title)) },
+                            leadingIcon = { Icon(painterResource(R.drawable.keep), null) },
+                            modifier = Modifier.padding(horizontal = 5.dp)
+                        )
                     }
                 }
                 item {
-                    if (details.fix) {
-                        Card(Modifier.padding(3.dp)) {
-                            Text(
-                                text = stringResource(R.string.sheet_fix_title),
-                                fontSize = 12.sp,
-                                modifier = Modifier.padding(5.dp)
-                            )
-                        }
+                    if (details.highlight) {
+                        FilterChip(
+                            selected = true,
+                            onClick = {},
+                            label = { Text(stringResource(R.string.sheet_highlight_title)) },
+                            leadingIcon = { Icon(painterResource(R.drawable.favorite), null) },
+                            modifier = Modifier.padding(horizontal = 5.dp)
+                        )
+                    }
+                }
+                item {
+                    if (details.done) {
+                        FilterChip(
+                            selected = true,
+                            onClick = {},
+                            label = { Text(stringResource(R.string.done_title)) },
+                            leadingIcon = { Icon(painterResource(R.drawable.done_all), null) },
+                            modifier = Modifier.padding(horizontal = 5.dp)
+                        )
                     }
                 }
             }
             Text(
                 text = stringResource(R.string.actions_title),
+                fontSize = 23.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .padding(vertical = 5.dp)
                     .padding(horizontal = 10.dp)
             )
-            actionsSheetItems.forEach { item ->
-                DefaultModalSheetItem(
-                    title = item.title,
-                    icon = item.icon,
-                    description = item.description
-                ) {
-                    item.onClick()
-                    onDismiss()
+            LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                items(actionsSheetItems) { item ->
+                    DefaultModalSheetItem(
+                        title = item.title,
+                        icon = item.icon,
+                        description = item.description
+                    ) {
+                        item.onClick()
+                        onDismiss()
+                    }
                 }
             }
         }

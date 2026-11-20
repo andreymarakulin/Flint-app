@@ -48,4 +48,28 @@ class BasketUseCase(
             reminderDetails.copy(deleted = false)
         )
     }
+
+    suspend fun deleteAll(
+        categories: List<CategoryDetails>,
+        notes: List<NoteDetails>,
+        todos: List<TodoDetails>,
+        labels: List<LabelDetails>,
+        reminders: List<ReminderDetails>
+    ) {
+        categories.forEach { category ->
+            categoryRepository.deleteCategory(category)
+        }
+        notes.forEach { note ->
+            noteRepository.deleteNote(note)
+        }
+        todos.forEach { todo ->
+            todoRepository.deleteTodo(todo)
+        }
+        labels.forEach { label ->
+            labelRepository.deleteLabel(label)
+        }
+        reminders.forEach { reminder ->
+            reminderRepository.deleteReminder(reminder)
+        }
+    }
 }

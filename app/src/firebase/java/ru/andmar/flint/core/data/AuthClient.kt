@@ -43,31 +43,34 @@ class AuthClient(private val auth: FirebaseAuth): DefaultAuthClient {
         ).await()
     }
 
-    override suspend fun updateEmail(email: String) {
+    override suspend fun updateEmail(email: String, authItem: AuthItem) {
         val user = auth.currentUser
 
-        //val credential = EmailAuthProvider.getCredential(email, currentPassword)
-
-        // Подтверждаем личность через корутины
-        //user.reauthenticate(credential).await()
-
+        val credential = EmailAuthProvider.getCredential(authItem.email, authItem.password)
+        user?.reauthenticate(credential)?.await()
 
         user?.verifyBeforeUpdateEmail(email)?.await()
     }
 
-    override suspend fun updatePassword(password: String) {
+    override suspend fun updatePassword(password: String, authItem: AuthItem) {
         val user = auth.currentUser
 
-       // val credential = EmailAuthProvider.getCredential(email, currentPassword)
-
-        // Подтверждаем личность через корутины
-        //user.reauthenticate(credential).await()
-
+        val credential = EmailAuthProvider.getCredential(authItem.email, authItem.password)
+        user?.reauthenticate(credential)?.await()
 
         user?.updatePassword(password)?.await()
     }
 
     override suspend fun signOut() {
         auth.signOut()
+    }
+
+    override suspend fun deleteAccount(authItem: AuthItem) {
+        val user = auth.currentUser
+
+        val credential = EmailAuthProvider.getCredential(authItem.email, authItem.password)
+        user?.reauthenticate(credential)?.await()
+
+        user?.delete()
     }
 }

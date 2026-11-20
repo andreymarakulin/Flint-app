@@ -18,10 +18,20 @@ fun AuthItem.toAuthDetails(): AuthDetails = AuthDetails(
 
 fun UserDetails.toUserItem(): UserItem = UserItem(
     uid = uid,
-    email = email
+    email = email,
+    securityPinCode = securityPinCode,
+    andmarCoins = andmarCoins,
+    improveCategory = improveCategory,
+    improveLabel = improveLabel,
+    removeAdsDays = removeAdsDays
 )
 
 fun UserItem.toUserDetails(): UserDetails = UserDetails(
     uid = uid,
-    email = email
+    email = email,
+    securityPinCode = securityPinCode,
+    andmarCoins = andmarCoins,
+    improveCategory = improveCategory,
+    improveLabel = improveLabel,
+    removeAdsDays = removeAdsDays
 )

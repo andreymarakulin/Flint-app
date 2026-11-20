@@ -6,8 +6,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import org.koin.compose.koinInject
 import ru.andmar.flint.features.account.data.repository.AccountRepository
+import ru.andmar.flint.features.account.ui.delete.DeleteAccountScreen
 import ru.andmar.flint.features.account.ui.edit.email.UpdateEmailScreen
 import ru.andmar.flint.features.account.ui.edit.password.UpdatePasswordScreen
 import ru.andmar.flint.features.account.ui.home.AccountScreen
@@ -23,10 +25,14 @@ import ru.andmar.flint.features.label.ui.home.LabelScreen
 import ru.andmar.flint.features.note.ui.details.DetailsScreen
 import ru.andmar.flint.features.note.ui.edit.EditNoteScreen
 import ru.andmar.flint.features.note.ui.entry.EntryNoteScreen
+import ru.andmar.flint.features.security.ui.home.SecurityScreen
 import ru.andmar.flint.features.reminder.ui.edit.EditReminderScreen
 import ru.andmar.flint.features.reminder.ui.entry.EntryReminderScreen
+import ru.andmar.flint.features.security.ui.change.ChangeSecurityPinCodeScreen
+import ru.andmar.flint.features.security.ui.entry.EntrySecurityPinCodeScreen
 import ru.andmar.flint.features.settings.ui.AboutAppScreen
 import ru.andmar.flint.features.settings.ui.SettingsScreen
+import ru.andmar.flint.features.shop.ui.home.ShopScreen
 import ru.andmar.flint.features.todo.ui.edit.EditTodoScreen
 import ru.andmar.flint.features.todo.ui.entry.EntryTodoScreen
 import ru.andmar.flint.ui.main.HomeScreen
@@ -119,9 +125,15 @@ fun NavigationClient() {
             ) { navController.navigateUp() }
         }
         //Details
-        composable<NavigationRoutes.DetailsScreenRoute> {
+        composable<NavigationRoutes.DetailsScreenRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<NavigationRoutes.DetailsScreenRoute>()
+            val isSecurity = route.isSecurity
+
             DetailsScreen(
-                onNavigationRoutes = { navController.navigate(it) }
+                isSecurity = isSecurity,
+                onNavigationRoutes = {
+                    navController.navigate(it)
+                }
             ) { navController.navigateUp() }
         }
         //Todo
@@ -159,7 +171,9 @@ fun NavigationClient() {
 
         //Account
         composable<NavigationRoutes.AccountScreenRoute> {
-            AccountScreen() { navController.navigateUp() }
+            AccountScreen(
+                onNavigationRoutes = { navController.navigate(it) }
+            ) { navController.navigateUp() }
         }
         composable<NavigationRoutes.SignInScreenRoute> {
             SignInScreen { navController.navigate(it) }
@@ -172,6 +186,9 @@ fun NavigationClient() {
         }
         composable<NavigationRoutes.UpdatePasswordScreenRoute> {
             UpdatePasswordScreen { navController.navigateUp() }
+        }
+        composable<NavigationRoutes.DeleteAccountScreenRoute> {
+            DeleteAccountScreen { navController.navigateUp() }
         }
 
         //Settings
@@ -187,9 +204,32 @@ fun NavigationClient() {
             BasketScreen { navController.navigateUp() }
         }
 
+        //Security
+
+        composable< NavigationRoutes.EntrySecurityPinCodeScreenRoute> {
+            EntrySecurityPinCodeScreen(
+                onNavigationRoutes = { navController.navigate(it) }
+            ) { navController.navigateUp() }
+        }
+        composable<NavigationRoutes.SecurityScreenRoute> {
+            SecurityScreen(
+                onNavigationRoutes = { navController.navigate(it) }
+            ) { navController.navigateUp() }
+        }
+        composable<NavigationRoutes.ChangeSecurityPinCodeScreenRoute> {
+            ChangeSecurityPinCodeScreen(
+                onNavigationRoutes = { navController.navigate(it) }
+            ) { navController.navigateUp() }
+        }
+
         //About app
         composable<NavigationRoutes.AboutAppScreenRoute> {
             AboutAppScreen {  }
+        }
+
+        //Shop
+        composable<NavigationRoutes.ShopScreenRoute> {
+            ShopScreen {  }
         }
     }
 }

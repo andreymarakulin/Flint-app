@@ -76,6 +76,13 @@ class ArchiveViewModel(
                     archiveUseCase.unarchiveReminder(archiveScreenActions.reminderDetails)
                 }
             }
+
+            is ArchiveScreenActions.CategoryActions -> {}
+            is ArchiveScreenActions.NoteActions -> {}
+            is ArchiveScreenActions.TodoActions -> {}
+            is ArchiveScreenActions.LabelActions -> {}
+            is ArchiveScreenActions.ReminderActions -> {}
+            is ArchiveScreenActions.UnarchiveAll -> {}
         }
     }
 

@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import ru.andmar.flint.R
 import ru.andmar.flint.core.ui.ModalSheetItem
 import ru.andmar.flint.core.ui.components.sheet.ActionsSheet
+import ru.andmar.flint.features.note.ui.components.NoteAction
 import ru.andmar.flint.features.reminder.domain.model.ReminderDetails
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,6 +61,16 @@ fun reminderActionsSheetItems(
         icon = R.drawable.archive,
         description = null
     ) { onActions(ReminderAction.ArchiveReminder(reminderDetails)) },
+    ModalSheetItem(
+        title = R.string.security_title,
+        icon = R.drawable.security,
+        description = null
+    ) { onActions(ReminderAction.SecurityReminder(reminderDetails)) },
+    ModalSheetItem(
+        title = R.string.label_title,
+        icon = R.drawable.label,
+        description = null
+    ) { onActions(ReminderAction.EditLabel(reminderDetails)) },
     ModalSheetItem(
         title = R.string.edit_title,
         icon = R.drawable.edit,

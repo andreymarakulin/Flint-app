@@ -138,4 +138,10 @@
 
     <string name="about_app_title">О приложении</string>
 
+    <!--SettingsScreen-->
+    <string name="shop_title">Магазин</string>
+
+    <!--SecurityScreen-->
+    <string name="security_title">Скрытый</string>
+
 </resources>

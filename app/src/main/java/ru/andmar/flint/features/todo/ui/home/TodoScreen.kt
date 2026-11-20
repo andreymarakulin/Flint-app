@@ -1,11 +1,22 @@
 package ru.andmar.flint.features.todo.ui.home
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SnackbarDuration
@@ -21,6 +32,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,7 +44,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import ru.andmar.flint.R
+import ru.andmar.flint.core.ui.components.card.DefaultWhoDoneProCentCard
 import ru.andmar.flint.features.label.ui.components.ChoiceLabelSheet
+import ru.andmar.flint.features.note.ui.details.DetailsScreenActions
 import ru.andmar.flint.features.todo.ui.components.TodoAction
 import ru.andmar.flint.features.todo.ui.components.TodoActionsSheet
 import ru.andmar.flint.features.todo.ui.components.cards.TodoDetailsCard
@@ -120,13 +138,19 @@ fun TodoBody(
     LazyColumn(
         modifier = Modifier.fillMaxSize()
     ) {
+        item {
+            if (todoDetailsState.todoDetailsDoneList.isNotEmpty() || todoDetailsState.todoDetailsList.isNotEmpty()) {
+                DefaultWhoDoneProCentCard(todoDetailsState.whoDoneProCent)
+            }
+        }
         items(
             key = { it.lazyKey },
            items =  todoDetailsState.todoDetailsList
         ) { todoDetails ->
             TodoDetailsCard(
                 modifier = Modifier.animateItem(),
-                todoDetails = todoDetails
+                todoDetails = todoDetails,
+                onClickTodo = { onActions(TodoScreenActions.DoneTodo(todoDetails)) }
             ) {
                 onActions(TodoScreenActions.UpdateSelectedTodoDetails(todoDetails))
                 showTodoActionsSheet = true
@@ -146,7 +170,8 @@ fun TodoBody(
         ) { todoDetails ->
             TodoDetailsCard(
                 modifier = Modifier.animateItem(),
-                todoDetails = todoDetails
+                todoDetails = todoDetails,
+                onClickTodo = { onActions(TodoScreenActions.DoneTodo(todoDetails)) }
             ) {
                 onActions(TodoScreenActions.UpdateSelectedTodoDetails(todoDetails))
                 showTodoActionsSheet = true

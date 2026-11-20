@@ -8,6 +8,7 @@ import ru.andmar.flint.features.category.data.model.CategoryItem
 import ru.andmar.flint.features.label.data.model.LabelItem
 import ru.andmar.flint.features.note.data.model.NoteItem
 import ru.andmar.flint.features.reminder.data.model.ReminderItem
+import ru.andmar.flint.features.settings.data.model.SettingsItem
 import ru.andmar.flint.features.todo.data.model.TodoItem
 
 @Database(
@@ -16,7 +17,8 @@ import ru.andmar.flint.features.todo.data.model.TodoItem
         NoteItem::class,
         TodoItem::class,
         LabelItem::class,
-        ReminderItem::class
+        ReminderItem::class,
+        SettingsItem::class
     ],
     version = 1,
     exportSchema = false

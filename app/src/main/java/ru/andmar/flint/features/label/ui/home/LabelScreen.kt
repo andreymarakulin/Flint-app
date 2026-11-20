@@ -36,6 +36,7 @@ import ru.andmar.flint.features.label.ui.components.LabelAction
 import ru.andmar.flint.features.label.ui.components.LabelActionsSheet
 import ru.andmar.flint.features.label.ui.components.cards.LabelDetailsCard
 import ru.andmar.flint.navigation.NavigationRoutes
+import kotlin.random.Random
 
 @Composable
 fun LabelScreen(
@@ -91,16 +92,14 @@ fun LabelScreen(
                     )
                     when(snackbarResult) {
                         SnackbarResult.ActionPerformed -> {
-                           // viewModel.onActions(LabelScreenActions.LabelActions(LabelAction.RestoreNote(navigationEffect.noteDetails)))
+                            viewModel.onActions(LabelScreenActions.LabelActions(LabelAction.DeleteLabel(navigationEffect.labelDetails)))
                         }
-                        SnackbarResult.Dismissed -> {} /*snackbarHostState.showSnackbar(
-                            message = moveToBasketDeleteNoteSnackbarTitle,
-                            duration = SnackbarDuration.Short
-
-
-                        )
-
-                        */
+                        SnackbarResult.Dismissed -> {
+                            snackbarHostState.showSnackbar(
+                                message = moveToBasketDeleteLabelSnackbarTitle,
+                                duration = SnackbarDuration.Short
+                            )
+                        }
                     }
                 }
             }

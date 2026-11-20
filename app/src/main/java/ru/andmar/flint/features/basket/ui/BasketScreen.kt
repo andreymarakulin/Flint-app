@@ -14,13 +14,17 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -30,15 +34,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import ru.andmar.flint.R
 import ru.andmar.flint.core.ui.components.DefaultTopAppBar
+import ru.andmar.flint.features.category.ui.components.CategoryActionsSheet
 import ru.andmar.flint.features.category.ui.components.cards.BasketCategoryDetailsCard
+import ru.andmar.flint.features.category.ui.home.CategoryScreenActions
+import ru.andmar.flint.features.label.ui.components.LabelActionsSheet
 import ru.andmar.flint.features.label.ui.components.cards.BasketLabelDetailsCard
+import ru.andmar.flint.features.label.ui.home.LabelScreenActions
+import ru.andmar.flint.features.note.ui.components.NoteActionsSheet
 import ru.andmar.flint.features.note.ui.components.cards.BasketNoteDetailsCard
+import ru.andmar.flint.features.note.ui.home.NoteScreenActions
+import ru.andmar.flint.features.reminder.ui.components.ReminderActionSheet
 import ru.andmar.flint.features.reminder.ui.components.cards.BasketReminderDetailsCard
+import ru.andmar.flint.features.reminder.ui.home.ReminderScreenActions
+import ru.andmar.flint.features.todo.ui.components.TodoActionsSheet
 import ru.andmar.flint.features.todo.ui.components.cards.BasketTodoDetailsCard
+import ru.andmar.flint.features.todo.ui.home.TodoScreenActions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,39 +63,59 @@ fun BasketScreen(
 ) {
 
     val basketContentState = viewModel.basketContentState.collectAsStateWithLifecycle()
+    val basketUiState = viewModel.basketUiState.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
             DefaultTopAppBar(
                 title = stringResource(R.string.basket_title),
                 navIcon = R.drawable.arrow_back,
-                onNavIcon = onNavBack
+                onNavIcon = onNavBack,
+                actionsIcon = R.drawable.delete,
+                onActions = { viewModel.onActions(BasketScreenActions.DeleteAll) }
             )
         }
     ) { contentPadding ->
         BasketBody(
             contentPadding = contentPadding,
-            contentState = basketContentState.value
+            contentState = basketContentState.value,
+            basketUiState = basketUiState.value
         ) { viewModel.onActions(it) }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BasketBody(
     contentPadding: PaddingValues,
     contentState: BasketContentState,
+    basketUiState: BasketUiState,
     onActions: (BasketScreenActions) -> Unit
 ) {
 
     val scope = rememberCoroutineScope()
     val tabRowList = listOf("Category", "Notes", "Todos", "Labels", "Reminders")
 
-    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-
     val pagerState = rememberPagerState() { tabRowList.size }
 
+    val categoryActionsSheetState: SheetState = rememberModalBottomSheetState()
+    var showCategoryActionsSheet by rememberSaveable { mutableStateOf(false) }
+
+    val noteActionsSheetState: SheetState = rememberModalBottomSheetState()
+    var showNoteActionsSheet by rememberSaveable { mutableStateOf(false) }
+
+    val todoActionsSheetState: SheetState = rememberModalBottomSheetState()
+    var showTodoActionsSheet by rememberSaveable { mutableStateOf(false) }
+
+    val labelActionsSheetState: SheetState = rememberModalBottomSheetState()
+    var showLabelActionsSheet by rememberSaveable { mutableStateOf(false) }
+
+    val reminderActionsSheetState: SheetState = rememberModalBottomSheetState()
+    var showReminderActionsSheet by rememberSaveable { mutableStateOf(false) }
+
     Column(
-        modifier = Modifier.fillMaxSize().padding(contentPadding)
+        modifier = Modifier.fillMaxSize()
+            .padding(contentPadding)
     ) {
         PrimaryScrollableTabRow(selectedTabIndex = pagerState.currentPage) {
             tabRowList.forEachIndexed { index, title ->
@@ -116,7 +151,7 @@ fun BasketBody(
                             BasketCategoryDetailsCard(
                                 modifier = Modifier.animateItem(),
                                 categoryDetails = categoryDetails
-                            ) { onActions(BasketScreenActions.RestoreFromBasketCategory(categoryDetails)) }
+                            ) { showCategoryActionsSheet = true }
                         }
                         item {
                             Box(
@@ -135,8 +170,8 @@ fun BasketBody(
                         ) { noteDetails ->
                             BasketNoteDetailsCard(
                                 modifier = Modifier.animateItem(),
-                                noteDetails = noteDetails,
-                            ) { onActions(BasketScreenActions.RestoreFromBasketNote(noteDetails)) }
+                                noteDetails = noteDetails
+                            ) { showNoteActionsSheet = true }
                         }
                         item {
                             Box(
@@ -156,7 +191,7 @@ fun BasketBody(
                             BasketTodoDetailsCard(
                                 modifier = Modifier.animateItem(),
                                 todoDetails = todoDetails
-                            ) { onActions(BasketScreenActions.RestoreFromBasketTodo(todoDetails)) }
+                            ) { showTodoActionsSheet = true }
                         }
                         item {
                             Box(
@@ -175,8 +210,8 @@ fun BasketBody(
                         ) { labelDetails ->
                             BasketLabelDetailsCard(
                                 modifier = Modifier.animateItem(),
-                                labelDetails = labelDetails,
-                            ) { onActions(BasketScreenActions.RestoreFromBasketLabel(labelDetails)) }
+                                labelDetails = labelDetails
+                            ) { showLabelActionsSheet = true }
                         }
                         item {
                             Box(
@@ -196,7 +231,7 @@ fun BasketBody(
                             BasketReminderDetailsCard(
                                 modifier = Modifier.animateItem(),
                                 reminderDetails = reminderDetails
-                            ) { onActions(BasketScreenActions.RestoreFromBasketReminders(reminderDetails)) }
+                            ) { showReminderActionsSheet = true }
                         }
                         item {
                             Box(
@@ -205,6 +240,62 @@ fun BasketBody(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    if (showCategoryActionsSheet) {
+        CategoryActionsSheet(
+            sheetState = categoryActionsSheetState,
+            categoryDetails = basketUiState.selectedCategoryDetails,
+            onActions = { onActions(BasketScreenActions.CategoryActions(it)) }
+        ) {
+            scope.launch { categoryActionsSheetState.hide() }.invokeOnCompletion {
+                showCategoryActionsSheet = false
+            }
+        }
+    }
+    if (showNoteActionsSheet) {
+        NoteActionsSheet(
+            sheetState = noteActionsSheetState,
+            noteDetails = basketUiState.selectedNoteDetails,
+            onActions = { onActions(BasketScreenActions.NoteActions(it)) }
+        ) {
+            scope.launch { noteActionsSheetState.hide() }.invokeOnCompletion {
+                showNoteActionsSheet = false
+            }
+        }
+    }
+    if (showTodoActionsSheet) {
+        TodoActionsSheet(
+            sheetState = todoActionsSheetState,
+            todoDetails = basketUiState.selectedTodoDetails,
+            onActions = { onActions(BasketScreenActions.TodoActions(it)) }
+        ) {
+            scope.launch { todoActionsSheetState.hide() }.invokeOnCompletion {
+                showTodoActionsSheet = false
+            }
+        }
+    }
+    if (showLabelActionsSheet) {
+        LabelActionsSheet(
+            sheetState = labelActionsSheetState,
+            labelDetails = basketUiState.selectedLabelDetails,
+            onActions = { onActions(BasketScreenActions.LabelActions(it)) }
+        ) {
+            scope.launch { labelActionsSheetState.hide() }.invokeOnCompletion {
+                showLabelActionsSheet = false
+            }
+        }
+    }
+    if (showReminderActionsSheet) {
+        ReminderActionSheet(
+            sheetState = reminderActionsSheetState,
+            reminderDetails = basketUiState.selectedReminderDetails,
+            onActions = { onActions(BasketScreenActions.ReminderActions(it)) }
+        ) {
+            scope.launch { reminderActionsSheetState.hide() }.invokeOnCompletion {
+                showReminderActionsSheet = false
             }
         }
     }

@@ -1,11 +1,13 @@
 package ru.andmar.flint.features.settings.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -22,6 +24,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.andmar.flint.BuildConfig
@@ -38,8 +41,7 @@ fun AboutAppScreen(
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "О приложении",
-                        fontFamily = FontFamily
+                        text = "О приложении"
                     )
                 },
                 navigationIcon = {
@@ -73,18 +75,16 @@ fun AboutBody(innerPaddingValues: PaddingValues) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                /*
                 Image(
-                    painter = painterResource(R.drawable.task_alt/*flint_icon*/),
+                    painter = painterResource(R.mipmap.ic_launcher_foreground),
                     contentDescription = null,
                     modifier = Modifier
                         .size(250.dp)
-                        .padding(20.dp)
+                        .padding(10.dp)
                 )
-
-                 */
                 Text(
                     text = stringResource(R.string.app_name),
+                    fontSize = 23.sp,
                     modifier = Modifier.padding(vertical = 5.dp)
                 )
                 Text(
@@ -94,21 +94,6 @@ fun AboutBody(innerPaddingValues: PaddingValues) {
                 Text(
                     text = BuildConfig.FLAVOR,
                     modifier = Modifier.padding(vertical = 5.dp)
-                )
-                Text(
-                    text = "ANDMAR",
-                    fontFamily = FontFamily,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 5.dp)
-                )
-                Text(
-                    text = "Project",
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 5.dp)
                 )
             }
         }
@@ -121,15 +106,12 @@ fun AboutBody(innerPaddingValues: PaddingValues) {
                     modifier = Modifier.padding(10.dp)
                 )
                 LinkCard(
-                    image = R.drawable.task_alt,
                     title = "Сообщество VK"
                 ) { uriHandler.openUri("https://vk.ru/andmar_official") }
                 LinkCard(
-                    image = R.drawable.task_alt,
                     title = "Telegram канал"
                 ) { uriHandler.openUri("https://t.me/andmar_official") }
                 LinkCard(
-                    image = R.drawable.task_alt,
                     title = "Канал MAX"
                 ) { uriHandler.openUri("https://max.ru/join/EdjqOnvJRh-dj6MEwEVzdVckY3bR3ragLEjBkI4MGJc") }
             }
@@ -183,12 +165,21 @@ fun AboutBody(innerPaddingValues: PaddingValues) {
         }
 
          */
+
+        item {
+            Text(
+                text = "ANDMAR Project",
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 5.dp)
+            )
+        }
     }
 }
 
 @Composable
 fun LinkCard(
-    image: Int,
     title: String,
     onClick: () -> Unit
 ) {
@@ -201,21 +192,18 @@ fun LinkCard(
             .padding(vertical = 5.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            /*
-            Image(
-                painter = painterResource(image),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(50.dp)
-                    .padding(start = 10.dp)
-                    .padding(vertical = 10.dp)
-            )
-
-             */
             Text(
                 text = title,
                 modifier = Modifier.padding(10.dp)
             )
         }
     }
+}
+
+@Composable
+@Preview(showBackground = true)
+fun PreviewAboutAppBody() {
+    AboutBody(
+        innerPaddingValues = PaddingValues()
+    )
 }

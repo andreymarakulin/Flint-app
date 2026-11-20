@@ -1,5 +1,6 @@
 package ru.andmar.flint.features.reminder.domain.usecase
 
+import ru.andmar.flint.features.label.domain.model.LabelDetails
 import ru.andmar.flint.features.reminder.data.repository.ReminderRepository
 import ru.andmar.flint.features.reminder.domain.model.ReminderDetails
 import ru.andmar.flint.features.todo.domain.model.TodoDetails
@@ -30,13 +31,21 @@ class ReminderActionsUseCase(private val reminderRepository: ReminderRepository)
         )
     }
 
-    suspend fun updateReminderDeleteState(reminderDetails: ReminderDetails) = runCatching {
+    suspend fun securityReminder(reminderDetails: ReminderDetails) = runCatching {
         reminderRepository.editReminder(
-            reminderDetails.copy(deleted = !reminderDetails.deleted)
+            reminderDetails.copy(security = true)
+        )
+    }
+
+    suspend fun editLabel(reminderDetails: ReminderDetails, labelDetails: LabelDetails) = runCatching {
+        reminderRepository.editReminder(
+            reminderDetails.copy(labelDetails = labelDetails)
         )
     }
 
     suspend fun deleteReminder(reminderDetails: ReminderDetails) = runCatching {
-        reminderRepository.deleteReminder(reminderDetails)
+        reminderRepository.editReminder(
+            reminderDetails.copy(deleted = !reminderDetails.deleted)
+        )
     }
 }

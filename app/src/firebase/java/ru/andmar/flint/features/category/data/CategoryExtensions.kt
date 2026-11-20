@@ -13,6 +13,7 @@ fun CategoryDetails.toCategoryItem(): CategoryItem = CategoryItem(
     highlight = highlight,
     deleted = deleted,
     archive = archive,
+    security = security,
     createTime = createTime,
     updateTime = System.currentTimeMillis()
 )
@@ -27,6 +28,7 @@ fun CategoryItem.toCategoryDetails(): CategoryDetails = CategoryDetails(
     highlight = highlight,
     deleted = deleted,
     archive = archive,
+    security = security,
     createTime = createTime,
     updateTime = updateTime
 )

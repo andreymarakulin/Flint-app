@@ -23,6 +23,10 @@ class EntryNoteViewModel(
         .toRoute<NavigationRoutes.EntryNoteScreenRoute>()
         .categoryId
 
+    private val isSecurity: Boolean = savedStateHandle
+        .toRoute<NavigationRoutes.EntryNoteScreenRoute>()
+        .isSecurity
+
     private val _entryNoteUiState = MutableStateFlow(EntryNoteUiState())
     val entryNoteUiState: StateFlow<EntryNoteUiState> = _entryNoteUiState
 
@@ -39,8 +43,9 @@ class EntryNoteViewModel(
             is EntryNoteScreenActions.CreateNoteScreen -> {
                 flintActions {
                     entryNoteUseCase.createNote(
-                        noteDetails = _entryNoteUiState.value.noteDetails,
-                        categoryId = categoryId
+                        noteDetails = _entryNoteUiState.value.noteDetails
+                            .copy(security = isSecurity),
+                        categoryId = categoryId,
                     )
                 }
             }

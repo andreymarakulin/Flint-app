@@ -69,6 +69,11 @@ fun todoActionsSheetItems(
         description = null
     ) {onActions(TodoAction.ArchiveTodo(todoDetails)) },
     ModalSheetItem(
+        title = R.string.security_title,
+        icon = R.drawable.security,
+        description = null
+    ) { onActions(TodoAction.SecurityTodo(todoDetails)) },
+    ModalSheetItem(
         title = R.string.label_title,
         icon = R.drawable.label,
         description = null

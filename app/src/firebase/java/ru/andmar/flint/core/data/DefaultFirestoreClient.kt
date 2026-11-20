@@ -6,13 +6,17 @@ import ru.andmar.flint.features.category.data.model.CategoryItem
 import ru.andmar.flint.features.label.data.model.LabelItem
 import ru.andmar.flint.features.note.data.model.NoteItem
 import ru.andmar.flint.features.reminder.data.model.ReminderItem
+import ru.andmar.flint.features.settings.data.model.SettingsItem
+import ru.andmar.flint.features.shop.model.ShopItem
 import ru.andmar.flint.features.todo.data.model.TodoItem
 
 interface DefaultFirestoreClient {
 
     //User
     suspend fun setUserItem()
-    suspend fun getUserItem(): UserItem
+    suspend fun updatePinCode(pinCode: String)
+    suspend fun getUserItemOnce(): UserItem
+    fun getUserItem(): Flow<UserItem>
 
     //Category
     suspend fun setCategoryItem(categoryItem: CategoryItem)
@@ -49,4 +53,11 @@ interface DefaultFirestoreClient {
     suspend fun getReminderItemOnce(reminderId: String): ReminderItem
     fun getReminderItem(reminderId: String): Flow<ReminderItem>
     fun getReminderItems(): Flow<List<ReminderItem>>
+
+    //Settings
+    suspend fun setSettingsItem(settingsItem: SettingsItem)
+    suspend fun getSettingsItemOnce(settingsId: String): SettingsItem
+
+    //Shop
+    fun getShopItems(): Flow<List<ShopItem>>
 }

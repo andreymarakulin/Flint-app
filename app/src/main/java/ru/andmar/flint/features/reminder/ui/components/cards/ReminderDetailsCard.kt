@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -75,6 +76,15 @@ fun ReminderDetailsCard(
                         .padding(horizontal = 10.dp)
                         .padding(vertical = 5.dp)
                 )
+                if (reminderDetails.labelDetails.id.isNotBlank()) {
+                    FilterChip(
+                        selected = true,
+                        onClick = {},
+                        leadingIcon = { Icon(painterResource(R.drawable.label), null)},
+                        label = { Text(reminderDetails.labelDetails.title) },
+                        modifier = Modifier.padding(horizontal = 10.dp)
+                    )
+                }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (reminderDetails.fix) {

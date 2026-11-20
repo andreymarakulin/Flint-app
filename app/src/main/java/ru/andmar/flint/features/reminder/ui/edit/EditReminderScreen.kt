@@ -1,17 +1,25 @@
 package ru.andmar.flint.features.reminder.ui.edit
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
 import ru.andmar.flint.R
@@ -21,13 +29,14 @@ import ru.andmar.flint.core.ui.components.dialog.DefaultLoadingDialog
 import ru.andmar.flint.core.ui.components.text.DefaultScreenText
 import ru.andmar.flint.core.ui.components.DefaultTopAppBar
 import ru.andmar.flint.core.ui.components.dialog.ErrorDialog
+import ru.andmar.flint.features.reminder.ui.components.sheets.EntryReminderRepeatIntervalSheet
+import ru.andmar.flint.features.reminder.ui.entry.ChoiceRepeatInterval
 import ru.andmar.flint.features.reminder.ui.entry.DatePickerDialog
+import ru.andmar.flint.features.reminder.ui.entry.EntryReminderScreenActions
+import ru.andmar.flint.features.reminder.ui.entry.IsRepeatCard
 import ru.andmar.flint.features.reminder.ui.entry.ReminderDateCard
 import ru.andmar.flint.features.reminder.ui.entry.ReminderDetailsForm
 import ru.andmar.flint.features.reminder.ui.entry.TimePickerDialog
-
-@Serializable
-data class EditReminderScreenRoute(val reminderId: String)
 
 @Composable
 fun EditReminderScreen(
@@ -65,6 +74,10 @@ fun EditReminderBody(
     val datePickerDialog = rememberSaveable { mutableStateOf(false) }
     val timePickerDialog = rememberSaveable { mutableStateOf(false) }
 
+    val scope = rememberCoroutineScope()
+    var showEntryReminderRepeatIntervalSheet by rememberSaveable { mutableStateOf(false) }
+    val entryReminderRepeatIntervalSheetState = rememberModalBottomSheetState()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -74,6 +87,10 @@ fun EditReminderBody(
         ReminderDetailsForm(
             reminderDetails = editReminderUiState.reminderDetails
         ) { onActions(EditReminderScreenActions.UpdateReminderScreenDetails(it)) }
+        Text(
+            text = "Дата и время",
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+        )
         ReminderDateCard(
             reminderDetails = editReminderUiState.reminderDetails,
             onClickDatePicker = {
@@ -83,6 +100,18 @@ fun EditReminderBody(
                 timePickerDialog.value = true
             }
         )
+        Text(
+            text = "Повторение",
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+        )
+        IsRepeatCard(editReminderUiState.isRepeat) {
+            onActions(EditReminderScreenActions.UpdateIsRepeat(it))
+        }
+        AnimatedVisibility(editReminderUiState.isRepeat) {
+            ChoiceRepeatInterval(editReminderUiState.repeatInterval) {
+                showEntryReminderRepeatIntervalSheet = true
+            }
+        }
         DefaultButton(
             title = stringResource(R.string.edit_reminder_button),
             enabled = editReminderUiState.isAction
@@ -114,6 +143,17 @@ fun EditReminderBody(
             }
         ) {
             timePickerDialog.value = false
+        }
+    }
+
+    if (showEntryReminderRepeatIntervalSheet) {
+        EntryReminderRepeatIntervalSheet(
+            sheetState = entryReminderRepeatIntervalSheetState,
+            onChoice = { onActions(EditReminderScreenActions.UpdateRepeatInterval(it)) }
+        ) {
+            scope.launch { entryReminderRepeatIntervalSheetState.hide() }.invokeOnCompletion {
+                showEntryReminderRepeatIntervalSheet = false
+            }
         }
     }
 

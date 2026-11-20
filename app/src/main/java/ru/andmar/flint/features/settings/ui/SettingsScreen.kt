@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import ru.andmar.flint.R
-import ru.andmar.flint.features.account.ui.components.UserInfoCard
+import ru.andmar.flint.features.account.ui.components.AccountInfoCard
 import ru.andmar.flint.navigation.NavigationRoutes
 
 @Composable
@@ -41,7 +41,7 @@ fun SettingsBody(
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            UserInfoCard(
+            AccountInfoCard(
                 userDetails = settingsUiState.userDetails,
                 isSettings = true
             ) { onNavigationRoutes(NavigationRoutes.AccountScreenRoute) }

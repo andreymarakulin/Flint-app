@@ -89,7 +89,7 @@ fun BasketLabelDetailsCard(
                     onClick = onClick
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.restore_from_trash),
+                        painter = painterResource(R.drawable.more_vert),
                         contentDescription = null
                     )
                 }

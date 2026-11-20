@@ -13,9 +13,9 @@ class EditReminderUseCase(
         return reminderRepository.getReminderByIdOnce(reminderId)
     }
 
-    suspend fun editReminder(reminderDetails: ReminderDetails) = runCatching {
+    suspend fun editReminder(reminderDetails: ReminderDetails, cancelReminderDetails: ReminderDetails) = runCatching {
         reminderRepository.editReminder(reminderDetails)
-        flintAlarmScheduler.cancel(reminderDetails)
+        flintAlarmScheduler.cancel(cancelReminderDetails)
         flintAlarmScheduler.scheduler(reminderDetails)
     }
 }

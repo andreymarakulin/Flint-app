@@ -53,6 +53,8 @@ import ru.andmar.flint.core.ui.FlintActions
 import ru.andmar.flint.core.ui.components.dialog.DefaultLoadingDialog
 import ru.andmar.flint.core.ui.components.dialog.ErrorDialog
 import ru.andmar.flint.core.ui.components.dialog.WarningDialog
+import ru.andmar.flint.features.label.ui.components.ChoiceLabelSheet
+import ru.andmar.flint.features.note.ui.home.NoteScreenActions
 import ru.andmar.flint.features.reminder.domain.model.ReminderDetails
 import ru.andmar.flint.features.reminder.domain.model.dateToUi
 import ru.andmar.flint.features.reminder.ui.components.ReminderAction
@@ -60,7 +62,7 @@ import ru.andmar.flint.features.reminder.ui.components.ReminderActionSheet
 import ru.andmar.flint.features.reminder.ui.components.cards.ReminderDetailsCard
 import ru.andmar.flint.navigation.NavigationRoutes
 
-@OptIn(ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ReminderScreen(
     viewModel: ReminderViewModel = koinViewModel(),
@@ -68,12 +70,18 @@ fun ReminderScreen(
     onNavigationRoutes: (NavigationRoutes) -> Unit
 ) {
 
+    val labelDetailsListState = viewModel.labelDetailsListState.collectAsStateWithLifecycle()
+
     val reminderDetailsListState = viewModel.reminderDetailsListState.collectAsStateWithLifecycle()
     val reminderUiState = viewModel.reminderUiState.collectAsStateWithLifecycle()
 
     val deleteReminderSnackbarTitle = stringResource(R.string.delete_reminder_snackbar_title)
     val cancelReminderCategorySnackbarTitle = stringResource(R.string.cancel_title)
     val moveToBasketDeleteReminderSnackbarTitle = stringResource(R.string.move_to_basket_reminder_snackbar_title)
+
+    val scope = rememberCoroutineScope()
+    val choiceLabelSheetState = rememberModalBottomSheetState()
+    var showChoiceLabelSheetState by rememberSaveable { mutableStateOf(false) }
 
     ReminderBody(
         snackbarHostState = snackbarHostState,
@@ -109,6 +117,9 @@ fun ReminderScreen(
         viewModel.reminderUiAction.collect { navigationEffect ->
             when(navigationEffect) {
                 is ReminderUiAction.None -> {}
+                is ReminderUiAction.ChoiceLabelSheet -> {
+                    showChoiceLabelSheetState = true
+                }
                 is ReminderUiAction.EditReminder -> {
                     onNavigationRoutes(NavigationRoutes.EditReminderScreenRoute(navigationEffect.reminderId))
                 }
@@ -129,6 +140,21 @@ fun ReminderScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+    if (showChoiceLabelSheetState) {
+        ChoiceLabelSheet(
+            sheetState = choiceLabelSheetState,
+            labelDetailsList = labelDetailsListState.value.labelDetailsList,
+            onClick = {
+                viewModel.onActions(
+                    ReminderScreenActions.EditLabel(it)
+                )
+            }
+        ) {
+            scope.launch { choiceLabelSheetState.hide() }.invokeOnCompletion {
+                showChoiceLabelSheetState = false
             }
         }
     }

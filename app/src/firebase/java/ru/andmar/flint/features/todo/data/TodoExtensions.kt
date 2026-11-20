@@ -18,6 +18,7 @@ fun TodoDetails.toTodoItem(): TodoItem = TodoItem(
     highlight = highlight,
     deleted = deleted,
     archive = archive,
+    security = security,
     createTime = createTime,
     updateTime = System.currentTimeMillis()
 )
@@ -39,6 +40,7 @@ suspend fun TodoItem.toTodoDetails(
     highlight = highlight,
     deleted = deleted,
     archive = archive,
+    security = security,
     createTime = createTime,
-    updateTime = System.currentTimeMillis()
+    updateTime = updateTime
 )

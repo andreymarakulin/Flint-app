@@ -30,7 +30,7 @@ class TodoRepository(private val firestoreClient: DefaultFirestoreClient) {
 
         return todoItem.toTodoDetails(
             getLabel = { labelItem?.toLabelDetails() ?: LabelDetails() },
-            getReminder = { reminderItem?.toReminderDetails() ?: ReminderDetails() }
+            getReminder = { reminderItem?.toReminderDetails(getLabel = { LabelDetails() }) ?: ReminderDetails() }
         )
     }
 
@@ -45,7 +45,7 @@ class TodoRepository(private val firestoreClient: DefaultFirestoreClient) {
 
             todos.toTodoDetails(
                 getLabel = { labelId -> labelsMap[labelId]?.toLabelDetails() ?: LabelDetails() },
-                getReminder = { reminderId -> remindersMap[reminderId]?.toReminderDetails() ?: ReminderDetails() }
+                getReminder = { reminderId -> remindersMap[reminderId]?.toReminderDetails(getLabel = { LabelDetails() }) ?: ReminderDetails() }
             )
         }
     }
@@ -62,7 +62,7 @@ class TodoRepository(private val firestoreClient: DefaultFirestoreClient) {
             todos.map { todoItem ->
                 todoItem.toTodoDetails(
                     getLabel = { labelId -> labelsMap[labelId]?.toLabelDetails() ?: LabelDetails() },
-                    getReminder = { reminderId -> remindersMap[reminderId]?.toReminderDetails() ?: ReminderDetails() }
+                    getReminder = { reminderId -> remindersMap[reminderId]?.toReminderDetails(getLabel = { LabelDetails() }) ?: ReminderDetails() }
                 )
             }
         }

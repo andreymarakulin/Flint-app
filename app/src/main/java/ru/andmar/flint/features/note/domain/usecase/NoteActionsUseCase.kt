@@ -1,16 +1,13 @@
 package ru.andmar.flint.features.note.domain.usecase
 
+import android.util.Log
 import ru.andmar.flint.features.label.domain.model.LabelDetails
 import ru.andmar.flint.features.note.data.repository.NoteRepository
 import ru.andmar.flint.features.note.domain.model.NoteDetails
+import ru.andmar.flint.features.todo.domain.model.TodoDetails
 
 class NoteActionsUseCase(private val noteRepository: NoteRepository) {
 
-    suspend fun updateDeleteNoteState(noteDetails: NoteDetails) = runCatching {
-        noteRepository.editNote(
-            noteDetails.copy(deleted = !noteDetails.deleted)
-        )
-    }
     suspend fun fixNote(noteDetails: NoteDetails) = runCatching {
         noteRepository.editNote(
             noteDetails.copy(fix = !noteDetails.fix)
@@ -34,19 +31,21 @@ class NoteActionsUseCase(private val noteRepository: NoteRepository) {
         )
     }
 
+    suspend fun securityNote(noteDetails: NoteDetails) = runCatching {
+        noteRepository.editNote(
+            noteDetails.copy(security = true)
+        )
+    }
+
     suspend fun editLabel(noteDetails: NoteDetails, labelDetails: LabelDetails) = runCatching {
         noteRepository.editNote(
             noteDetails.copy(labelDetails = labelDetails)
         )
     }
 
-    suspend fun deleteLabel(noteDetails: NoteDetails) = runCatching {
-        noteRepository.editNote(
-            noteDetails.copy(labelDetails = LabelDetails())
-        )
-    }
-
     suspend fun deleteNote(noteDetails: NoteDetails) = runCatching() {
-        noteRepository.deleteNote(noteDetails)
+        noteRepository.editNote(
+            noteDetails.copy(deleted = !noteDetails.deleted)
+        )
     }
 }

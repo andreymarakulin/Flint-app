@@ -7,6 +7,7 @@ import ru.andmar.flint.R
 import ru.andmar.flint.core.ui.ModalSheetItem
 import ru.andmar.flint.core.ui.components.sheet.ActionsSheet
 import ru.andmar.flint.features.category.domain.model.CategoryDetails
+import ru.andmar.flint.features.note.ui.components.NoteAction
 import ru.andmar.flint.features.todo.ui.components.TodoAction
 
 
@@ -57,6 +58,11 @@ fun categoryActionsSheetItems(
         icon = R.drawable.archive,
         description = null
     ) {onActions(CategoryAction.ArchiveCategory(categoryDetails)) },
+    ModalSheetItem(
+        title = R.string.security_title,
+        icon = R.drawable.security,
+        description = null
+    ) { onActions(CategoryAction.SecurityCategory(categoryDetails)) },
     ModalSheetItem(
         title = R.string.edit_title,
         icon = R.drawable.edit,

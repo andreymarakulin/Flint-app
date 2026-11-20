@@ -37,12 +37,14 @@ import ru.andmar.flint.features.todo.domain.model.TodoDetails
 fun TodoDetailsCard(
     modifier: Modifier,
     todoDetails: TodoDetails,
+    onClickTodo: () -> Unit,
     onClick: () -> Unit
 ) {
     var showAllTextButton by rememberSaveable { mutableStateOf(false) }
     var showAllText by rememberSaveable { mutableStateOf(false) }
 
     Card(
+        onClick = onClickTodo,
         shape = RoundedCornerShape(20.dp),
         modifier = modifier
             .padding(horizontal = 10.dp)
@@ -130,16 +132,13 @@ fun TodoDetailsCard(
                         }
                     }
                 }
-                Column {
-
-                    IconButton(
-                        onClick = onClick
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.more_vert),
-                            contentDescription = null
-                        )
-                    }
+                IconButton(
+                    onClick = onClick
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.more_vert),
+                        contentDescription = null
+                    )
                 }
             }
         }

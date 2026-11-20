@@ -59,11 +59,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import ru.andmar.flint.R
 import ru.andmar.flint.core.ui.FlintActions
+import ru.andmar.flint.core.ui.components.card.DefaultWhoDoneProCentCard
 import ru.andmar.flint.core.ui.components.dialog.DefaultLoadingDialog
 import ru.andmar.flint.core.ui.components.dialog.ErrorDialog
 import ru.andmar.flint.features.category.ui.components.CategoryActionsSheet
@@ -129,14 +136,12 @@ fun NoteScreen(
                         SnackbarResult.ActionPerformed -> {
                             viewModel.onActions(NoteScreenActions.NoteActions(NoteAction.RestoreNote(navigationEffect.noteDetails)))
                         }
-                        SnackbarResult.Dismissed -> {} /*snackbarHostState.showSnackbar(
-                            message = moveToBasketDeleteNoteSnackbarTitle,
-                            duration = SnackbarDuration.Short
-
-
-                        )
-
-                        */
+                        SnackbarResult.Dismissed -> {
+                            snackbarHostState.showSnackbar(
+                                message = moveToBasketDeleteNoteSnackbarTitle,
+                                duration = SnackbarDuration.Short
+                            )
+                        }
                     }
                 }
             }
@@ -194,7 +199,7 @@ fun NoteBody(
 
 
     val onCardClicked: (String) -> Unit = remember(onNavigationRoutes) {
-        { id -> onNavigationRoutes(NavigationRoutes.DetailsScreenRoute(id)) }
+        { id -> onNavigationRoutes(NavigationRoutes.DetailsScreenRoute(id, false)) }
     }
     val onActionsClicked: (NoteDetails) -> Unit = remember(onActions) {
         { noteDetails ->
@@ -267,10 +272,19 @@ fun NoteBody(
                 noteContentState.filteredNoteDetailsListByCategory[currentCategory?.id ?: ""] ?: NoteContentContainer()
             }
 
+            //Haze
+            //val hazeState = rememberHazeState()
+            //val style = remember { HazeBlurStyle { blurRadius(20.dp) } }
 
             LazyColumn(
                 modifier = Modifier.fillMaxWidth()
+                    //.hazeSource(hazeState)
             ) {
+                item {
+                    if (noteContentContainer.noteDetailsList.isNotEmpty()) {
+                        DefaultWhoDoneProCentCard(noteContentContainer.whoDoneProCent)
+                    }
+                }
                 items(
                     key = { it.lazyKey },
                     items = noteContentContainer.noteDetailsList
@@ -282,7 +296,7 @@ fun NoteBody(
                         onClickActions = { onActionsClicked(noteDetails) }
                     )
                 }
-                item {
+                item(contentType = String) {
                     AnimatedVisibility(noteContentContainer.noteDetailsListWhoDone.isNotEmpty()) {
                         Text(
                             text = "Выполненные",

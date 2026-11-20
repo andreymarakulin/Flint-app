@@ -1,5 +1,6 @@
 package ru.andmar.flint.features.note.ui.components
 
+import android.util.Log
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetState
 import androidx.compose.runtime.Composable
@@ -60,6 +61,11 @@ fun noteActionsSheetItems(
         icon = R.drawable.archive,
         description = null
     ) {onActions(NoteAction.ArchiveNote(noteDetails)) },
+    ModalSheetItem(
+        title = R.string.security_title,
+        icon = R.drawable.security,
+        description = null
+    ) { onActions(NoteAction.SecurityNote(noteDetails)) },
     ModalSheetItem(
         title = R.string.label_title,
         icon = R.drawable.label,

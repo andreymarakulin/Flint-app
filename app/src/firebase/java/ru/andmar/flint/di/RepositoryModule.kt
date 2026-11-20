@@ -17,6 +17,8 @@ import ru.andmar.flint.features.note.data.repository.NoteRepository
 import ru.andmar.flint.features.reminder.data.repository.ReminderRepository
 import ru.andmar.flint.features.reminder.data.scheduler.AlarmScheduler
 import ru.andmar.flint.features.reminder.data.scheduler.FlintAlarmScheduler
+import ru.andmar.flint.features.settings.data.repository.SettingsRepository
+import ru.andmar.flint.features.shop.repository.ShopRepository
 import ru.andmar.flint.features.todo.data.repository.TodoRepository
 
 val repositoryModule = module {
@@ -32,4 +34,6 @@ val repositoryModule = module {
     singleOf(::NoteRepository)
     singleOf(::ReminderRepository)
     singleOf(::TodoRepository)
+    singleOf(::SettingsRepository)
+    singleOf(::ShopRepository)
 }

@@ -30,7 +30,7 @@ class NoteRepository(private val firestoreClient: DefaultFirestoreClient) {
 
         return noteItem.toNoteDetails(
             getLabel = { labelItem?.toLabelDetails() ?: LabelDetails() },
-            getReminder = { reminderItem?.toReminderDetails() ?: ReminderDetails() }
+            getReminder = { reminderItem?.toReminderDetails(getLabel = { LabelDetails() }) ?: ReminderDetails() }
         )
     }
 
@@ -45,7 +45,7 @@ class NoteRepository(private val firestoreClient: DefaultFirestoreClient) {
 
             note.toNoteDetails(
                 getLabel = { labelId -> labelsMap[labelId]?.toLabelDetails() ?: LabelDetails() },
-                getReminder = { reminderId -> remindersMap[reminderId]?.toReminderDetails() ?: ReminderDetails () }
+                getReminder = { reminderId -> remindersMap[reminderId]?.toReminderDetails(getLabel = { LabelDetails() }) ?: ReminderDetails () }
             )
         }
     }
@@ -65,7 +65,7 @@ class NoteRepository(private val firestoreClient: DefaultFirestoreClient) {
                         labelsMap[labelId]?.toLabelDetails() ?: LabelDetails()
                     },
                     getReminder = { reminderId ->
-                        remindersMap[reminderId]?.toReminderDetails() ?: ReminderDetails()
+                        remindersMap[reminderId]?.toReminderDetails(getLabel = { LabelDetails() }) ?: ReminderDetails()
                     }
                 )
             }

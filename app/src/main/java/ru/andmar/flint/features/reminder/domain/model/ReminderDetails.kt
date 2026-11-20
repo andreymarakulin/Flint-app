@@ -6,6 +6,7 @@ import kotlin.random.Random
 
 data class ReminderDetails(
     override val id: String = "",
+    val labelDetails: LabelDetails = LabelDetails(),
     override val title: String = "",
     override val text: String = "",
     val color: String = "",
@@ -14,6 +15,7 @@ data class ReminderDetails(
     override val highlight: Boolean = false,
     val deleted: Boolean = false,
     val archive: Boolean = false,
+    val security: Boolean = false,
     val repeat: Boolean = false,
     val devicesName: List<String> = emptyList(),
     val reminderDate: Long = 0, // Готовая дата для напоминания

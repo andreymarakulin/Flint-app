@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.andmar.flint.core.ui.FlintActions
+import ru.andmar.flint.features.category.ui.components.CategoryAction
 import ru.andmar.flint.features.label.data.repository.LabelRepository
 import ru.andmar.flint.features.label.domain.model.LabelDetails
 import ru.andmar.flint.features.label.domain.usecase.LabelActionsUseCase
@@ -25,7 +26,7 @@ class LabelViewModel(
     val labelDetailsListState: StateFlow<LabelDetailsListState> =
         labelRepository.getLabels().map { labelDetails ->
             LabelDetailsListState(
-                labelDetails.filter { !it.archive }.filter { !it.deleted }.sortedWith(
+                labelDetails.filter { !it.archive }.filter { !it.deleted }.filter { !it.security }.sortedWith(
                     compareByDescending<LabelDetails> { it.fix }
                         .thenByDescending { it.updateTime }
                 )
@@ -70,6 +71,11 @@ class LabelViewModel(
                     is LabelAction.ArchiveLabel -> {
                         flintAction {
                             labelActionsUseCase.archiveLabel(labelAction.labelDetails)
+                        }
+                    }
+                    is LabelAction.SecurityLabel -> {
+                        flintAction {
+                            labelActionsUseCase.securityLabel(labelAction.labelDetails)
                         }
                     }
                     is LabelAction.ChoiceLabel -> {
